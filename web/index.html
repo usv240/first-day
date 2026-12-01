@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Day</title>
+<meta name="description" content="First Day turns a parent's words about their baby's sleep, in any language, into a first-week safe-sleep plan and nap checks a caregiver confirms by phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560;9..144,680&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f2ea; --surface:#fffdf8; --surface-2:#efe9dd; --ink:#1b2230; --muted:#575f6e; --line:#e2d9c8;
+  --accent:#28604f; --accent-ink:#ffffff; --accent-soft:#dcece5;
+  --warn:#8a4f0c; --warn-bg:#f8e7cd; --danger:#9c3127; --danger-bg:#f6dfdb; --ok:#1f5c49; --ok-bg:#d9ede4;
+  --night:#1b2230; --shadow:0 1px 2px rgba(27,34,48,.06),0 8px 24px -12px rgba(27,34,48,.18);
+  --radius:14px; --ease:cubic-bezier(.2,.8,.2,1);
+  --serif:"Fraunces",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e131d; --surface:#151c29; --surface-2:#1b2333; --ink:#ebe7df; --muted:#a6adba; --line:#283247;
+  --accent:#86c9b2; --accent-ink:#0e131d; --accent-soft:#18332b;
+  --warn:#f1b86c; --warn-bg:#36280f; --danger:#f2928a; --danger-bg:#3a1c1a; --ok:#8fd3b9; --ok-bg:#16302a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 28px -14px rgba(0,0,0,.6); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e131d; --surface:#151c29; --surface-2:#1b2333; --ink:#ebe7df; --muted:#a6adba; --line:#283247;
+  --accent:#86c9b2; --accent-ink:#0e131d; --accent-soft:#18332b;
+  --warn:#f1b86c; --warn-bg:#36280f; --danger:#f2928a; --danger-bg:#3a1c1a; --ok:#8fd3b9; --ok-bg:#16302a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 28px -14px rgba(0,0,0,.6); color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);overflow-x:hidden}
+a{color:var(--accent);text-underline-offset:3px}
+img,svg{max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (max-width:480px){.wrap{padding:0 16px}}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:50}
+.skip:focus{left:8px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:600 19px/1 var(--serif);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand-mark{width:22px;height:22px}
+nav.links{display:flex;gap:4px;margin-left:auto}
+nav.links a{color:var(--muted);text-decoration:none;font-weight:500;font-size:14.5px;padding:8px 10px;border-radius:8px;transition:color .15s,background-color .15s}
+nav.links a:hover{color:var(--ink);background:var(--surface-2)}
+@media (max-width:860px){nav.links{display:none}}
+.theme-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:500 13.5px var(--sans);cursor:pointer}
+nav.links + .theme-btn{margin-left:8px}
+@media (max-width:860px){nav.links + .theme-btn{margin-left:auto}}
+
+/* type */
+h1,h2,h3{font-family:var(--serif);font-weight:560;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(38px,6.2vw,68px);font-weight:560}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:20px;letter-spacing:-.01em;line-height:1.25}
+.lede{font-size:clamp(17px,1.6vw,19.5px);color:var(--muted);max-width:60ch}
+.kicker{font:600 12.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+section.hero{border-top:0;padding:72px 0 64px}
+.sec-head{display:grid;gap:14px;margin-bottom:36px;max-width:720px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.mono{font-family:var(--mono);font-size:13px}
+
+/* hero */
+.hero-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:56px;align-items:center}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.tagline{font:italic 400 clamp(19px,2vw,23px)/1.35 var(--serif);color:var(--ink);margin:22px 0 0;padding-left:16px;border-left:3px solid var(--accent)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:12px 18px;font:600 15.5px var(--sans);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:transform .16s var(--ease),background-color .16s,box-shadow .16s;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn[disabled]{opacity:.55;cursor:progress}
+
+/* day-one clock card */
+.clock-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+.clock-card .day{font:600 13px var(--sans);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.timeline{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0}
+.timeline li{display:grid;grid-template-columns:62px 18px 1fr;gap:12px;align-items:start;padding:10px 0}
+.timeline .t{font:500 13px var(--mono);color:var(--muted);padding-top:2px}
+.timeline .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--line);position:relative}
+.timeline li:not(:last-child) .dot::after{content:"";position:absolute;left:5px;top:14px;width:2px;height:34px;background:var(--line)}
+.timeline .dot.on{background:var(--accent)}
+.timeline .dot.warn{background:var(--warn)}
+.timeline b{font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.stat{padding:28px 26px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .num{font:560 clamp(40px,5vw,56px)/1 var(--serif);letter-spacing:-.03em}
+.stat p{margin:12px 0 0;color:var(--muted)}
+@media (max-width:760px){.stats{grid-template-columns:1fr}.stat{border-right:0;border-bottom:1px solid var(--line)}.stat:last-child{border-bottom:0}}
+.source{margin-top:14px;font-size:13.5px;color:var(--muted)}
+
+/* how steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:s}
+.steps li{position:relative;padding:22px 18px 0 0;border-top:2px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font:500 13px var(--mono);color:var(--accent);display:block;margin-bottom:10px}
+.steps li.code{border-top-color:var(--accent)}
+.steps h3{font-size:18px;display:flex;align-items:flex-start;gap:6px}
+.steps p{color:var(--muted);font-size:14.5px;margin:8px 0 0}
+.who{display:inline-block;margin-top:10px;font:600 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.who.code{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:960px){.steps{grid-template-columns:1fr 1fr;row-gap:28px}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* info button + popover */
+.info{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:italic 600 12px/1 var(--serif);cursor:pointer;padding:0;vertical-align:middle;transition:color .15s,border-color .15s,transform .15s var(--ease);position:relative}
+.info::after{content:"";position:absolute;inset:-12px}
+.info:hover,.info[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.info:active{transform:scale(.92)}
+#pop{position:absolute;z-index:60;max-width:min(320px,calc(100vw - 32px));background:var(--night);color:#f2efe8;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);opacity:0;transform:translateY(4px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .16s var(--ease),transform .16s var(--ease)}
+:root[data-theme="dark"] #pop{background:#eae6de;color:#141a26}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pop{background:#eae6de;color:#141a26}}
+#pop.open{opacity:1;transform:none;pointer-events:auto}
+#pop strong{display:block;margin-bottom:4px;font-weight:700}
+
+/* try it */
+.try-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start}
+@media (max-width:980px){.try-grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);min-width:0}
+.panel-title{display:flex;align-items:center;gap:8px;font:600 15px var(--sans);margin:0 0 12px}
+label.lbl{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;margin-bottom:8px}
+textarea{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;font:400 16px/1.55 var(--sans)}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px 12px;font:400 16px var(--sans)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:8px 13px;font:500 13.5px var(--sans);cursor:pointer;min-height:36px;transition:background-color .15s,border-color .15s,transform .12s var(--ease)}
+.chip:hover{border-color:var(--accent)}
+.chip:active{transform:scale(.97)}
+.form-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+.count{font:400 12.5px var(--mono);color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted);margin:14px 0 0}
+
+/* results */
+.empty{border:1px dashed var(--line);border-radius:var(--radius);padding:34px 24px;text-align:center;color:var(--muted)}
+.result{display:grid;gap:18px}
+.pipe{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pipe li{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14.5px}
+.pipe li:last-child{border-bottom:0}
+.pipe .eng{display:block;font-size:12.5px;color:var(--muted)}
+.pipe .ms{font:400 12.5px var(--mono);color:var(--muted)}
+.st{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);justify-self:center}
+.st.running{border-color:var(--accent);border-right-color:transparent;animation:spin .8s linear infinite}
+.st.done{background:var(--accent);border-color:var(--accent)}
+.st.error{background:var(--danger);border-color:var(--danger)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.read{grid-template-columns:1fr}}
+.quote{background:var(--surface-2);border-radius:12px;padding:14px 16px;font-size:15px}
+.quote .tag{display:block;font:600 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fact span{display:block;font-size:12px;color:var(--muted)}
+.fact b{font-weight:600;font-size:15px}
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:11px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font:600 12px var(--sans);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.required{background:var(--accent-soft);color:var(--accent)}
+.pill.flag,.pill.due{background:var(--warn-bg);color:var(--warn)}
+.pill.ok,.pill.done{background:var(--ok-bg);color:var(--ok)}
+.pill.escalated,.pill.high,.pill.error{background:var(--danger-bg);color:var(--danger)}
+.pill.scheduled,.pill.standard{background:var(--surface-2);color:var(--muted)}
+.badge-code{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:7px}
+.risk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14.5px}
+.debate{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.debate{grid-template-columns:1fr}}
+.turn{border-radius:12px;padding:14px 16px;font-size:14.5px;border:1px solid var(--line)}
+.turn.new{animation:rise .35s var(--ease) both}
+.turn .who-t{font:600 12.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;display:block}
+.turn.advocate{background:var(--surface-2)}
+.turn.advocate .who-t{color:var(--warn)}
+.turn.safety .who-t{color:var(--accent)}
+.turn.moderator{grid-column:1/-1;background:var(--accent-soft);border-color:transparent}
+.turn.moderator .who-t{color:var(--accent)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.guard{display:flex;gap:10px;align-items:center;font-size:14.5px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.plan-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:620px){.plan-notes{grid-template-columns:1fr}}
+ul.tips{margin:10px 0 0;padding-left:18px}
+ul.tips li{margin:4px 0}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;flex-wrap:wrap}
+.checks li:last-child{border-bottom:0}
+.checks .act{flex-basis:100%;font-size:13.5px;color:var(--danger)}
+.care-link{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:14px}
+@media (max-width:480px){.care-link{grid-template-columns:1fr}}
+.qr{width:150px;height:150px;background:#fff;border-radius:10px;padding:8px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.url{font:400 13px var(--mono);word-break:break-all;background:var(--surface-2);padding:8px 10px;border-radius:8px;display:block}
+.alert{border-radius:12px;padding:14px 16px;background:var(--danger-bg);color:var(--danger);font-size:14.5px}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));background-size:200% 100%;animation:sh 1.4s linear infinite;margin:8px 0}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* behind the scenes */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:26px;overflow-x:auto}
+.diagram svg{min-width:760px;display:block;width:100%;height:auto}
+.diagram text{font-family:var(--sans);fill:var(--ink)}
+.stack{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line)}
+.stack div{padding:20px 22px 20px 0;border-bottom:1px solid var(--line)}
+.stack div:nth-child(odd){padding-right:28px}
+.stack h3{display:flex;align-items:center;gap:8px;font-size:18px}
+.stack p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:760px){.stack{grid-template-columns:1fr}}
+
+/* dev */
+.dev-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:start}
+@media (max-width:900px){.dev-grid{grid-template-columns:1fr}}
+pre{margin:0;background:#121826;color:#e6e2d9;border-radius:12px;padding:16px;overflow-x:auto;font:400 13px/1.6 var(--mono);max-width:100%}
+.code-block{position:relative;margin-top:12px}
+.copy{position:absolute;top:8px;right:8px;border:1px solid #2e3850;background:#1b2334;color:#e6e2d9;border-radius:7px;font:500 12px var(--sans);padding:5px 9px;cursor:pointer}
+.key-out{margin-top:14px;display:none}
+.key-out.show{display:block}
+.roadmap{margin:14px 0 0;padding-left:18px;color:var(--muted)}
+
+/* faq / refs */
+details{border-bottom:1px solid var(--line);padding:16px 0}
+details summary{cursor:pointer;font:560 18px/1.3 var(--serif);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font:400 22px/1 var(--sans);color:var(--muted);transition:transform .2s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin:10px 0 0;max-width:70ch}
+.refs{counter-reset:r;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.refs li{counter-increment:r;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:15px}
+.refs li::before{content:counter(r);font:500 13px var(--mono);color:var(--accent);padding-top:2px}
+footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--muted);font-size:14.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+/* care page */
+#care-view{display:none;min-height:100vh}
+body.care #care-view{display:block}
+body.care #site{display:none}
+.care-wrap{max-width:520px;margin:0 auto;padding:28px 16px 48px}
+.care-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.care-name{font:560 34px/1.1 var(--serif);margin:6px 0 4px}
+.care-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:14px;box-shadow:var(--shadow)}
+.big{display:grid;gap:12px;margin-top:16px}
+.big button{min-height:64px;border-radius:14px;font:600 18px var(--sans);border:1px solid var(--line);cursor:pointer;transition:transform .12s var(--ease)}
+.big button:active{transform:scale(.98)}
+.big .yes{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.big .no{background:var(--warn-bg);color:var(--warn)}
+.big .face{background:var(--danger-bg);color:var(--danger)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--night);color:#f2efe8;padding:12px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:70;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="pop" role="tooltip" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div id="site">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="First Day home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 15.5c2.2-3.6 4.6-5.4 7-5.4s4.8 1.8 7 5.4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="6.6" r="1.6" fill="var(--accent)"/></svg>
+      First Day
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#why">Why</a><a href="#how">How it works</a><a href="#try">Try it</a><a href="#stack">Behind the scenes</a><a href="#developers">Developers</a><a href="#faq">FAQ</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch color theme"><span id="themeLbl">Theme</span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">Infant safe sleep in child care <button class="info" data-title="What is First Day?" data-info="A small AI agent system for child-care providers. A parent describes how their baby sleeps at home, in any language. First Day turns that into a safe-sleep plan for the first week in care and schedules extra nap checks.">i</button></p>
+      <h1 style="margin-top:18px">A baby's first week in child care deserves a plan before the first nap.</h1>
+      <p class="lede" style="margin-top:20px">First Day reads what a parent says about their baby's sleep, in any language, applies published safe-sleep rules in code, and schedules extra nap checks that a caregiver confirms from their phone.</p>
+      <p class="tagline">Two agents argue. The safe-sleep rules decide.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#try">Try it with your own words</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+        <button class="info" data-title="Your own data" data-info="Nothing here is a fixed demo. Type about any baby, real or imagined, in any language, and the full pipeline runs live on AWS while you watch.">i</button>
+      </div>
+    </div>
+    <aside class="clock-card" aria-label="Example first day timeline">
+      <div class="day">Monday, first day in care</div>
+      <ol class="timeline">
+        <li><span class="t">7:45</span><span class="dot on"></span><span><b>Drop-off.</b> Parent's words are already a plan.</span></li>
+        <li><span class="t">9:30</span><span class="dot warn"></span><span><b>First nap, on the back.</b> Flagged: she sleeps on her tummy at home.</span></li>
+        <li><span class="t">9:35</span><span class="dot on"></span><span><b>Nap check 1</b> confirmed by phone: on back, face clear.</span></li>
+        <li><span class="t">9:40</span><span class="dot on"></span><span><b>Nap check 2</b> confirmed. Logged with time and name.</span></li>
+        <li><span class="t">17:30</span><span class="dot on"></span><span><b>Pick-up.</b> Parent gets the day's record in Spanish.</span></li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Why it matters</p>
+      <h2>The riskiest nap can be the very first one.</h2>
+      <p class="lede">A landmark study of infant deaths in US child care found the risk concentrated in the first days, and highest for babies placed on their backs who were used to sleeping another way at home.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">1 in 5</div><p>sudden infant deaths in the study happened while the baby was in child care.</p></div>
+      <div class="stat"><div class="num">1 in 3</div><p>of those, where the timing was known, happened in the baby's first week in care.</p></div>
+      <div class="stat"><div class="num">Day 1</div><p>Half of the first-week deaths happened on the very first day.</p></div>
+    </div>
+    <p class="source">Source: Moon, Patel, McDermott Shaefer. "Sudden infant death syndrome in child-care settings." Pediatrics 2000;106(2):295-300. <a href="https://doi.org/10.1542/peds.106.2.295" target="_blank" rel="noopener">doi 10.1542/peds.106.2.295</a>. The same study found babies placed on their tummy in care who were not used to it at much higher risk, which is why First Day asks how the baby sleeps at home. <button class="info" data-title="Why the home position matters" data-info="A baby used to one position can struggle in a new one. Safe-sleep guidance says every baby goes on their back in care, so the plan focuses on the transition: telling the family early and watching closely in the first naps.">i</button></p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">How it works</p>
+      <h2>Models listen and explain. Code makes every safety decision.</h2>
+      <p class="lede">Five steps, start to finish, every time a family enrolls.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Parent's words <button class="info" data-title="Any language" data-info="Parents describe their baby the way they talk: in Spanish, Hindi, English or any other language. No form to learn.">i</button></h3><p>Any language, in their own words.</p><span class="who">Parent</span></li>
+      <li><h3>Intake agent reads <button class="info" data-title="Intake agent" data-info="A Strands agent on Amazon Bedrock turns the parent's words into typed facts: age, home sleep position, swaddling, soft items. It quotes the exact sentence it relied on so a person can check it.">i</button></h3><p>Turns words into typed facts, with the quote it used.</p><span class="who">Strands agent</span></li>
+      <li class="code"><h3>Rules decide <button class="info" data-title="Rule engine" data-info="Plain Python applies published safe-sleep guidance (AAP 2022, Caring for Our Children). The model never decides what is safe. Each rule links to its source.">i</button></h3><p>Published guidance, applied in plain Python.</p><span class="who code">Code</span></li>
+      <li><h3>Two agents argue <button class="info" data-title="The debate" data-info="A Family voice agent speaks for the parent's routine and comfort. A Safety reviewer speaks for the rules. A moderator writes the plan and the note to the parent. A code guard checks the result before anyone sees it.">i</button></h3><p>Family voice and Safety reviewer, then a moderator and a code guard.</p><span class="who">3 agents + code</span></li>
+      <li class="code"><h3>Checks scheduled <button class="info" data-title="Nap checks" data-info="Amazon EventBridge Scheduler creates one-time nap checks. When each one comes due, the caregiver confirms it from their phone, and anything other than on back, face clear raises an action.">i</button></h3><p>Extra first-week nap checks, confirmed by phone.</p><span class="who code">AWS + caregiver</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Try it live</p>
+      <h2>Bring your own words.</h2>
+      <p class="lede">Write about a baby the way a parent would, in any language, or start from a sample. The whole pipeline runs on AWS while you watch.</p>
+    </div>
+    <div class="try-grid">
+      <form class="panel" id="planForm" novalidate>
+        <label class="lbl" for="parentText">What the parent says <button class="info" type="button" data-title="What to write" data-info="Age, how the baby sleeps at home (back, side or tummy), swaddling, blankets, swings or car seats, and any doctor's note. Leave things out too: the agent marks what it could not find as unknown.">i</button></label>
+        <textarea id="parentText" maxlength="4000" placeholder="For example: Our daughter is 3 months old. At home she naps on her tummy on my chest..." required></textarea>
+        <div class="chips" role="group" aria-label="Sample parents">
+          <button type="button" class="chip" data-sample="es">Spanish, tummy sleeper</button>
+          <button type="button" class="chip" data-sample="en">English, naps in a swing</button>
+          <button type="button" class="chip" data-sample="hi">Hindi, side sleeper</button>
+        </div>
+        <label class="lbl" for="cgName" style="margin-top:14px">Caregiver name, optional <button class="info" type="button" data-title="Caregiver name" data-info="Shown on the phone check page so the record says who confirmed each nap check.">i</button></label>
+        <input type="text" id="cgName" maxlength="60" placeholder="Ms. Rivera" autocomplete="off">
+        <div class="form-foot">
+          <span class="count" id="count">0 / 4000</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <button class="info" type="button" data-title="What happens when you click" data-info="Your text goes to an AWS Lambda function. Four Strands agents and a code rule engine run in the background, and this page shows each step as it finishes, usually within a minute.">i</button>
+            <button class="btn btn-primary" id="submitBtn" type="submit">Build the first-week plan</button>
+          </span>
+        </div>
+        <p class="note">Please use made-up or shared-with-permission details. This is a planning aid for caregivers, based on published guidance. It supports supervision and record keeping and is not medical advice.</p>
+        <p class="alert" id="formErr" hidden></p>
+      </form>
+      <div id="results" aria-live="polite">
+        <div class="empty" id="emptyState">
+          <p style="margin:0;font:560 20px var(--serif);color:var(--ink)">Your plan appears here, step by step.</p>
+          <p class="small" style="margin:8px 0 0">You will see what the model read, what the rules decided, the debate, the guard's check and the nap checks for the caregiver's phone.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Behind the scenes</p>
+      <h2>Everything that runs when you press the button.</h2>
+      <p class="lede">One AWS Lambda function serves this page and the API. The heavy work runs in the background and saves after every step, which is how you can watch it live.</p>
+    </div>
+    <div class="diagram" role="img" aria-label="Pipeline diagram: browser to Lambda Function URL, Lambda runs the intake agent on Bedrock, the code rule engine, the debate agents, the guard, saves to DynamoDB and creates EventBridge Scheduler nap checks that call back into Lambda; the caregiver's phone confirms checks.">
+      <svg viewBox="0 0 980 250" aria-hidden="true">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <g fill="none" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#ar)">
+          <path d="M120 70H168"/><path d="M300 70H348"/><path d="M480 70H528"/><path d="M660 70H708"/>
+          <path d="M774 102V150"/><path d="M708 182H660"/><path d="M528 182H480"/><path d="M234 102V150"/><path d="M300 182H348" />
+        </g>
+        <g stroke="var(--line)" stroke-width="1.2">
+          <rect x="10" y="40" width="110" height="60" rx="12" fill="var(--surface-2)"/>
+          <rect x="170" y="40" width="130" height="60" rx="12" fill="var(--surface-2)"/>
+          <rect x="350" y="40" width="130" height="60" rx="12" fill="var(--surface-2)"/>
+          <rect x="530" y="40" width="130" height="60" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <rect x="710" y="40" width="160" height="60" rx="12" fill="var(--surface-2)"/>
+          <rect x="710" y="152" width="160" height="60" rx="12" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <rect x="530" y="152" width="130" height="60" rx="12" fill="var(--surface-2)"/>
+          <rect x="350" y="152" width="130" height="60" rx="12" fill="var(--surface-2)"/>
+          <rect x="170" y="152" width="130" height="60" rx="12" fill="var(--surface-2)"/>
+        </g>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <text x="65" y="67">Browser</text><text x="65" y="85" font-weight="400" font-size="11.5" fill="var(--muted)">parent's words</text>
+          <text x="235" y="67">Lambda URL</text><text x="235" y="85" font-weight="400" font-size="11.5" fill="var(--muted)">site + API</text>
+          <text x="415" y="67">Intake agent</text><text x="415" y="85" font-weight="400" font-size="11.5" fill="var(--muted)">Strands + Bedrock</text>
+          <text x="595" y="67">Rule engine</text><text x="595" y="85" font-weight="400" font-size="11.5" fill="var(--muted)">Python, decides</text>
+          <text x="790" y="67">Debate</text><text x="790" y="85" font-weight="400" font-size="11.5" fill="var(--muted)">2 agents + moderator</text>
+          <text x="790" y="179">Guard</text><text x="790" y="197" font-weight="400" font-size="11.5" fill="var(--muted)">code checks the plan</text>
+          <text x="595" y="179">DynamoDB</text><text x="595" y="197" font-weight="400" font-size="11.5" fill="var(--muted)">plans, keys</text>
+          <text x="415" y="179">EventBridge</text><text x="415" y="197" font-weight="400" font-size="11.5" fill="var(--muted)">Scheduler checks</text>
+          <text x="235" y="179">Caregiver phone</text><text x="235" y="197" font-weight="400" font-size="11.5" fill="var(--muted)">confirms each check</text>
+        </g>
+        <text x="300" y="138" font-size="11" fill="var(--muted)" text-anchor="middle">async self-invoke</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <div><h3>Strands Agents <button class="info" data-title="Why Strands Agents" data-info="Four agents with clear jobs: intake, Family voice, Safety reviewer and moderator. Structured output gives typed facts instead of loose text, and the moderator can call a lookup_rule tool to quote the exact rule it is explaining.">i</button></h3><p>Four agents, typed structured output, and a lookup_rule tool the moderator calls.</p></div>
+      <div><h3>Amazon Bedrock <button class="info" data-title="Why Bedrock" data-info="Claude Sonnet 4.6 on Amazon Bedrock reads many languages well, which matters because families speak many languages. It runs in the builder's own AWS account.">i</button></h3><p>Claude Sonnet 4.6 reads the parent's words in their language.</p></div>
+      <div><h3>AWS Lambda and Function URL <button class="info" data-title="Why one Lambda" data-info="One function serves this page, the API and the background worker. It calls itself asynchronously so the page answers instantly while the agents work. No servers to manage.">i</button></h3><p>Site, API and background worker in one function, with async self-invoke.</p></div>
+      <div><h3>Amazon DynamoDB <button class="info" data-title="Why DynamoDB" data-info="Each plan is saved after every pipeline step, so the page can show progress live and the record stays for the caregiver and the family. API keys live here too.">i</button></h3><p>Plans saved after every step, plus developer API keys.</p></div>
+      <div><h3>Amazon EventBridge Scheduler <button class="info" data-title="Why EventBridge Scheduler" data-info="Each nap check is a real one-time schedule. When it comes due, Scheduler calls the Lambda back and the check turns due on the caregiver's phone. The schedule deletes itself after it runs.">i</button></h3><p>One-time nap-check schedules that call back into Lambda when due.</p></div>
+      <div><h3>Rule engine and guard <button class="info" data-title="Why code decides" data-info="Safety decisions are plain Python you can read and test. The guard checks the moderator's plan: back to sleep unless there is a doctor's note, only allowed items in the crib. If a check fails, the moderator gets one retry, then code writes the plan from the rule text.">i</button></h3><p>Plain Python decides every safety rule and checks the final plan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="developers">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Developers</p>
+      <h2>Use First Day as a service.</h2>
+      <p class="lede">Child-care management software can send a parent's words and get back the same typed plan this page shows. Request a key and call the API.</p>
+    </div>
+    <div class="dev-grid">
+      <div class="panel">
+        <p class="panel-title">Your API key <button class="info" data-title="API keys" data-info="A key identifies your app and counts its calls. It is shown once, so copy it. Send it in the x-api-key header.">i</button></p>
+        <label class="lbl" for="keyName">App name, optional</label>
+        <input type="text" id="keyName" maxlength="60" placeholder="Sunrise Kids enrollment" autocomplete="off">
+        <div style="margin-top:14px"><button class="btn btn-primary" id="keyBtn" type="button">Request an API key</button></div>
+        <div class="key-out" id="keyOut">
+          <p class="small muted" style="margin:0 0 6px">Shown once. Copy it now.</p>
+          <div class="code-block"><pre id="keyVal" class="mono"></pre><button class="copy" type="button" data-copy="keyVal">Copy</button></div>
+        </div>
+        <p class="alert" id="keyErr" hidden style="margin-top:12px"></p>
+        <p class="panel-title" style="margin-top:22px">Planned next</p>
+        <ul class="roadmap">
+          <li>MCP tool <span class="mono">first_day_plan</span>, coming in the repo, so any agent can request a plan.</li>
+          <li>State-by-state rule packs alongside the national guidance.</li>
+          <li>A daily record sent to the family in their language.</li>
+        </ul>
+      </div>
+      <div style="min-width:0">
+        <p class="panel-title">Create a plan <button class="info" data-title="POST /v1/plan" data-info="Starts the pipeline and returns an id right away. The work continues in the background.">i</button></p>
+        <div class="code-block"><pre id="curl1"></pre><button class="copy" type="button" data-copy="curl1">Copy</button></div>
+        <p class="panel-title" style="margin-top:18px">Read it back <button class="info" data-title="GET /v1/plan/{id}" data-info="Poll every second or two. The status field moves from listening to done, and every step is saved as it finishes.">i</button></p>
+        <div class="code-block"><pre id="curl2"></pre><button class="copy" type="button" data-copy="curl2">Copy</button></div>
+        <p class="panel-title" style="margin-top:18px">What comes back</p>
+        <div class="code-block"><pre id="shape">{
+  "id": "a1b2c3d4",
+  "status": "queued | listening | rules | debating | guarding | scheduling | done",
+  "facts":  { "age_weeks": 14, "home_sleep_position": "tummy", "parent_language": "es", ... },
+  "rules":  [ { "id": "R1", "verdict": "required | flag | ok", "source": { "url": "..." } } ],
+  "risk":   { "level": "high | standard", "reason": "..." },
+  "debate": [ { "speaker": "advocate | safety | moderator", "text": "..." } ],
+  "guard":  { "passed": true, "attempts": 1 },
+  "plan":   { "placement": "back", "note_to_parent": "...", "caregiver_summary": "..." },
+  "checks": [ { "check_id": "c1", "due_at": "...", "status": "scheduled | due | done | escalated" } ],
+  "care_url": "/care/a1b2c3d4"
+}</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">Questions</p><h2>Plain answers.</h2></div>
+    <details><summary>Is this medical advice?</summary><p>No. First Day applies published safe-sleep guidance for child care and helps caregivers plan supervision and keep a record. A baby's own health care provider is the right person for medical questions.</p></details>
+    <details><summary>Why two agents that argue?</summary><p>A good first-week plan has to keep the baby safe and keep the family on board. The Family voice agent makes sure the parent's routine and worries are heard; the Safety reviewer holds the line on the rules. The moderator turns that into a plan and a kind note to the parent. The rules themselves are never up for debate: code decides them first.</p></details>
+    <details><summary>What if the agent gets something wrong?</summary><p>The intake agent quotes the exact sentence it relied on, next to an English translation, so a person can check it. The safety rules run in code, and a code guard checks the final plan before anyone sees it.</p></details>
+    <details><summary>Where does the data go?</summary><p>Into an Amazon DynamoDB table in the builder's own AWS account. The models run on Amazon Bedrock in that same account.</p></details>
+    <details><summary>Does it replace watching the baby?</summary><p>No. It adds structure: extra nap checks in the first week, each confirmed by a person and logged with the time.</p></details>
+  </div>
+</section>
+
+<section id="refs">
+  <div class="wrap">
+    <div class="sec-head"><p class="kicker">References</p><h2>Where the rules come from.</h2></div>
+    <ol class="refs">
+      <li><span>Moon RY, Carlin RF, Hand I, et al. Sleep-Related Infant Deaths: Updated 2022 Recommendations for Reducing Infant Deaths in the Sleep Environment. American Academy of Pediatrics. <a href="https://doi.org/10.1542/peds.2022-057990" target="_blank" rel="noopener">doi 10.1542/peds.2022-057990</a></span></li>
+      <li><span>Caring for Our Children, Standard 3.1.4.1: Safe Sleep Practices and SIDS/SUID/Suffocation Risk Reduction. <a href="https://nrckids.org/CFOC/Database/3.1.4.1" target="_blank" rel="noopener">nrckids.org</a></span></li>
+      <li><span>Caring for Our Children, Standard 3.1.4.2: Swaddling. <a href="https://nrckids.org/CFOC/Database/3.1.4.2" target="_blank" rel="noopener">nrckids.org</a></span></li>
+      <li><span>Moon RY, Patel KM, McDermott Shaefer SJ. Sudden infant death syndrome in child-care settings. Pediatrics 2000;106(2):295-300. <a href="https://doi.org/10.1542/peds.106.2.295" target="_blank" rel="noopener">doi 10.1542/peds.106.2.295</a></span></li>
+      <li><span>45 CFR 98.41, Health and safety requirements for child care (includes safe sleep practices). <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-E/section-98.41" target="_blank" rel="noopener">ecfr.gov</a></span></li>
+      <li><span>NICHD Safe to Sleep campaign. <a href="https://safetosleep.nichd.nih.gov/" target="_blank" rel="noopener">safetosleep.nichd.nih.gov</a></span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Built at the AWS re:Invent 2026 Builder Loft, Agent Dash.</span>
+    <a href="https://github.com/usv240/first-day" target="_blank" rel="noopener">github.com/usv240/first-day</a>
+  </div>
+</footer>
+</div>
+
+<div id="care-view">
+  <div class="care-wrap">
+    <div class="care-head">
+      <a class="brand" href="/">First Day</a>
+      <button class="theme-btn" id="themeBtn2" type="button" aria-label="Switch color theme">Theme</button>
+    </div>
+    <div id="careBody"><div class="skel" style="width:40%"></div><div class="skel" style="width:70%"></div><div class="skel"></div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var Q = new URLSearchParams(location.search);
+var MOCK = Q.get("mock") === "1";
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function toast(msg){ var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2600); }
+
+/* theme */
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function sysDark(){ return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+function applyTheme(t){ if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); var dark = t ? t === "dark" : sysDark(); $$(".theme-btn").forEach(function(b){ b.textContent = dark ? "Light mode" : "Dark mode"; }); }
+applyTheme(store("fd-theme"));
+$$(".theme-btn").forEach(function(b){ b.addEventListener("click", function(){ var cur = document.documentElement.getAttribute("data-theme") || (sysDark() ? "dark" : "light"); var next = cur === "dark" ? "light" : "dark"; store("fd-theme", next); applyTheme(next); }); });
+
+/* info popover */
+var pop = $("#pop"), popBtn = null;
+function closePop(){ pop.classList.remove("open"); if (popBtn) { popBtn.setAttribute("aria-expanded", "false"); } popBtn = null; }
+function openPop(btn){
+  if (popBtn === btn) { closePop(); return; }
+  closePop(); popBtn = btn; btn.setAttribute("aria-expanded", "true");
+  pop.innerHTML = (btn.dataset.title ? "<strong>" + esc(btn.dataset.title) + "</strong>" : "") + esc(btn.dataset.info);
+  var r = btn.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 32);
+  var left = Math.max(16, Math.min(r.left + window.scrollX - 8, window.scrollX + window.innerWidth - w - 16));
+  pop.style.left = left + "px"; pop.style.top = (r.bottom + window.scrollY + 10) + "px";
+  requestAnimationFrame(function(){ pop.classList.add("open"); });
+}
+function initInfo(root){ $$(".info", root).forEach(function(b){ if (b._i) return; b._i = 1; b.type = "button"; b.setAttribute("aria-expanded", "false"); if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", "More about " + (b.dataset.title || "this")); }); }
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".info"); if (b) { e.preventDefault(); openPop(b); return; } if (!pop.contains(e.target)) closePop(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && popBtn) { var b = popBtn; closePop(); b.focus(); } });
+window.addEventListener("resize", closePop);
+initInfo(document);
+
+/* copy buttons */
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".copy"); if (!b) return; var txt = $("#" + b.dataset.copy).textContent; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ b.textContent = "Copied"; setTimeout(function(){ b.textContent = "Copy"; }, 1500); }, function(){ toast("Select the text and copy it"); }); });
+
+/* ---------- mock backend ---------- */
+var mockState = {};
+function mockDoc(id){
+  var s = mockState[id]; var t = (Date.now() - s.start) / 1000; var now = new Date();
+  var stepDefs = [["listen","Intake agent reads the parent's words","Strands Agent + Bedrock",3],["rules","Rule engine applies safe-sleep guidance","Python, no model",3.6],["debate","Family voice and Safety reviewer argue, moderator concludes","3 Strands Agents",8],["guard","Guard checks the plan","Python",8.6],["schedule","Nap checks scheduled","EventBridge Scheduler",9.4]];
+  var statusOrder = ["listening","rules","debating","guarding","scheduling","done"];
+  var idx = stepDefs.filter(function(d){ return t >= d[3]; }).length;
+  var doc = { id:id, created_at:new Date(s.start).toISOString(), status: t < .6 ? "queued" : statusOrder[idx], parent_text:s.text, steps:[], facts:null, rules:null, risk:null, debate:[], guard:null, plan:null, checks:[], care_url:"/care/" + id, timings_ms:{total:Math.round(t*1000)}, error:null };
+  stepDefs.forEach(function(d, i){ var prev = i ? stepDefs[i-1][3] : .6; doc.steps.push({ key:d[0], label:d[1], engine:d[2], status: t >= d[3] ? "done" : (t >= prev ? "running" : "pending"), ms: t >= d[3] ? Math.round((d[3]-prev)*1000) : null }); });
+  if (t >= 3) doc.facts = { baby_name:"Sofía", age_weeks:14, home_sleep_position:"tummy", swaddled_at_home:true, can_roll:false, medical_note_for_other_position:false, soft_items_at_home:["blanket"], sleeps_in_at_home:"crib", parent_language:"es", parent_language_name:"Spanish", parent_quote:"En casa siempre duerme boca abajo porque así se calma, y la envolvemos en una mantita.", english_gloss:"At home she always sleeps on her tummy because that is how she settles, and we wrap her in a little blanket." };
+  if (t >= 3.6) { doc.rules = [
+    {id:"R1",title:"Back to sleep, every sleep",verdict:"required",detail:"Place Sofía on her back for every nap in care.",source:{name:"AAP 2022",url:"https://doi.org/10.1542/peds.2022-057990"}},
+    {id:"R2",title:"Not used to back sleeping",verdict:"flag",detail:"Home position is tummy. First naps on the back carry extra risk, so watch closely and tell the family today.",source:{name:"Moon 2000",url:"https://doi.org/10.1542/peds.106.2.295"}},
+    {id:"R3",title:"No swaddling in care",verdict:"flag",detail:"Swaddled at home. Use a wearable blanket in care instead.",source:{name:"CFOC 3.1.4.2",url:"https://nrckids.org/CFOC/Database/3.1.4.2"}},
+    {id:"R4",title:"Bare crib",verdict:"flag",detail:"Blanket used at home. In care: fitted sheet only.",source:{name:"CFOC 3.1.4.1",url:"https://nrckids.org/CFOC/Database/3.1.4.1"}},
+    {id:"R5",title:"Seen and heard while asleep",verdict:"required",detail:"Keep Sofía in sight and hearing during every nap.",source:{name:"CFOC 3.1.4.1",url:"https://nrckids.org/CFOC/Database/3.1.4.1"}}];
+    doc.risk = {level:"high",reason:"Home position is tummy, so the first week brings an unaccustomed back position. Extra checks scheduled."}; }
+  if (t >= 5) doc.debate.push({speaker:"advocate",name:"Family voice",text:"Sofía's parents settle her on her tummy because nothing else works. If day one is a crying battle, they may lose trust. Let us give them a gentle path: practice back naps at home this weekend, and let them bring her familiar wearable blanket."});
+  if (t >= 6.6) doc.debate.push({speaker:"safety",name:"Safety reviewer",text:"The back position is fixed in care, and the home tummy habit is exactly why the first naps need closer watching. Agree on the home practice, but the plan must say back, bare crib, no swaddle, and checks in the first naps."});
+  if (t >= 8) doc.debate.push({speaker:"moderator",name:"Moderator",text:"Both agree on the goal: a calm first week on the back. The plan keeps every rule and adds a home practice weekend, a familiar wearable blanket and close checks for the first naps."});
+  if (t >= 8.6) { doc.guard = {passed:true,attempts:1,problems:[]}; doc.plan = { caregiver_summary:"Sofía sleeps on her tummy at home, so her first naps here are a big change. Place her on her back in a bare crib with a wearable blanket, keep her in sight and hearing, and confirm each nap check on your phone.", note_to_parent:"Hola, gracias por contarnos cómo duerme Sofía. En la guardería siempre la acostaremos boca arriba, en una cuna sin mantas, con un saco de dormir. Les sugerimos practicar siestas boca arriba en casa este fin de semana. La revisaremos con frecuencia durante sus primeras siestas.", note_to_parent_english:"Hello, thank you for telling us how Sofía sleeps. At day care we will always place her on her back, in a crib without blankets, with a sleep sack. We suggest practicing back naps at home this weekend. We will check on her often during her first naps.", placement:"back", allowed_in_crib:["fitted sheet","wearable blanket"], transition_tips:["Practice back naps at home this weekend.","Bring the wearable blanket she will use in care.","Tell the family how each first nap went at pick-up."] }; }
+  if (t >= 9.4) { ["c1","c2","c3"].forEach(function(c, i){ var due = new Date(s.start + (60 + i*60) * 1000); var st = s.checks[c] || (now >= due ? "due" : "scheduled"); doc.checks.push({check_id:c,label:"Nap check " + (i+1),due_at:due.toISOString(),status:st.status || st,position:st.position || null,face_clear:st.face_clear == null ? null : st.face_clear,confirmed_at:st.confirmed_at || null,action:st.action || null}); }); }
+  return doc;
+}
+function mockApi(path, opts){
+  return new Promise(function(res){ setTimeout(function(){
+    var m = (opts && opts.method) || "GET", body = opts && opts.body ? JSON.parse(opts.body) : {};
+    if (m === "POST" && path === "/api/plan") { var id = Math.random().toString(16).slice(2,10); mockState[id] = {start:Date.now(), text:body.parent_text, checks:{}}; return res({id:id}); }
+    var mp = path.match(/^\/api\/plan\/(\w+)/); if (mp) { if (!mockState[mp[1]]) mockState[mp[1]] = {start:Date.now()-20000, text:"(sample)", checks:{}}; return res(mockDoc(mp[1])); }
+    var mc = path.match(/^\/api\/check\/(\w+)/); if (mc) { var s = mockState[mc[1]] || (mockState[mc[1]] = {start:Date.now()-20000,checks:{}}); var ok = body.position === "back" && body.face_clear; s.checks[body.check_id] = {status: ok ? "done" : "escalated", position:body.position, face_clear:body.face_clear, confirmed_at:new Date().toISOString(), action: ok ? null : "Move the baby onto their back now, clear the face, and stay until breathing looks normal. Tell the lead teacher and log it."}; return res(mockDoc(mc[1])); }
+    if (path === "/api/keys") return res({api_key:"fd_" + Array.from({length:24}, function(){ return "0123456789abcdef"[Math.random()*16|0]; }).join(""), created_at:new Date().toISOString()});
+    res({error:"unknown mock route"});
+  }, 250); });
+}
+function api(path, opts){
+  if (MOCK) return mockApi(path, opts);
+  opts = opts || {}; opts.headers = Object.assign({"content-type":"application/json"}, opts.headers || {});
+  return fetch(path, opts).then(function(r){ return r.text().then(function(t){ var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw new Error((j && j.error) || ("The server answered " + r.status)); return j; }); });
+}
+
+/* ---------- samples + form ---------- */
+var SAMPLES = {
+  es: "Mi bebé Sofía tiene 14 semanas. En casa siempre duerme boca abajo porque así se calma, y la envolvemos en una mantita. Empieza en la guardería el lunes.",
+  en: "Our son Theo is 9 weeks old. He sleeps on his back in his crib at night, but most daytime naps happen in his baby swing because it is the only way he settles. He starts at Sunrise Kids on Monday.",
+  hi: "मेरी बेटी आन्या 10 हफ़्ते की है। घर पर वह हमेशा करवट लेकर सोती है, क्योंकि उसकी दादी कहती हैं कि इससे दूध उलटने पर वह घुटेगी नहीं। अगले हफ़्ते से वह डे-केयर जाएगी।"
+};
+var ta = $("#parentText"), cnt = $("#count");
+function upd(){ cnt.textContent = ta.value.length + " / 4000"; }
+ta.addEventListener("input", upd);
+$$(".chip").forEach(function(c){ c.addEventListener("click", function(){ ta.value = SAMPLES[c.dataset.sample]; upd(); ta.focus(); }); });
+
+var pollT = null, current = null, pollUntil = 0;
+$("#planForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var txt = ta.value.trim(), err = $("#formErr"); err.hidden = true;
+  if (txt.length < 15) { err.textContent = "Add a sentence or two about the baby's sleep at home, or pick a sample."; err.hidden = false; ta.focus(); return; }
+  var btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Starting...";
+  showLoading();
+  api("/api/plan", {method:"POST", body:JSON.stringify({parent_text:txt, caregiver_name:$("#cgName").value.trim() || undefined})})
+    .then(function(r){ current = r.id; try { history.replaceState(null, "", "/plan/" + r.id + location.search); } catch (e2) {} startPoll(r.id, 1000); })
+    .catch(function(ex){ err.textContent = "Could not start the plan: " + ex.message + ". Please try again."; err.hidden = false; $("#results").innerHTML = ""; })
+    .then(function(){ btn.disabled = false; btn.textContent = "Build the first-week plan"; });
+});
+function showLoading(){ $("#results").innerHTML = '<div class="panel"><p class="panel-title">Starting the pipeline</p><div class="skel" style="width:60%"></div><div class="skel" style="width:80%"></div><div class="skel" style="width:45%"></div></div>'; }
+function startPoll(id, every){
+  clearTimeout(pollT); lastDebateLen = 0; pollUntil = Date.now() + 12 * 60 * 1000; var fails = 0;
+  (function tick(){
+    api("/api/plan/" + id).then(function(doc){ fails = 0; renderPlan(doc); var live = doc.status !== "done" && doc.status !== "error"; var openChecks = (doc.checks || []).some(function(c){ return c.status === "scheduled" || c.status === "due"; }); if ((live || openChecks) && Date.now() < pollUntil) pollT = setTimeout(tick, live ? every : 3000); })
+      .catch(function(ex){ fails++; if (fails < 4) pollT = setTimeout(tick, 2000); else $("#results").insertAdjacentHTML("afterbegin", '<p class="alert">Lost contact with the server: ' + esc(ex.message) + '. Refresh to try again.</p>'); });
+  })();
+}
+
+/* ---------- render ---------- */
+var DEFAULT_STEPS = [["listen","Intake agent reads the parent's words","Strands Agent + Bedrock"],["rules","Rule engine applies safe-sleep guidance","Python, no model"],["debate","Family voice and Safety reviewer argue, moderator concludes","3 Strands Agents"],["guard","Guard checks the plan","Python"],["schedule","Nap checks scheduled","EventBridge Scheduler"]];
+var LABEL = { back:"Back", side:"Side", tummy:"Tummy", unknown:"Not stated", crib:"Crib", bassinet:"Bassinet", bed_with_parent:"Parent's bed", swing:"Swing", car_seat:"Car seat" };
+function yn(v){ return v === true ? "Yes" : v === false ? "No" : "Not stated"; }
+function fmtTime(iso){ try { return new Date(iso).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}); } catch (e) { return iso; } }
+var lastDebateLen = -1;
+function renderPlan(d){
+  var steps = (d.steps && d.steps.length) ? d.steps : DEFAULT_STEPS.map(function(s){ return {key:s[0],label:s[1],engine:s[2],status:"pending",ms:null}; });
+  var h = '<div class="result">';
+  h += '<div class="panel"><p class="panel-title">Pipeline <button class="info" data-title="Live pipeline" data-info="Each row is one step running on AWS. The plan is saved after every step, and this page reads it back every second.">i</button><span class="muted small" style="margin-left:auto">' + (d.status === "done" ? "Finished" + (d.timings_ms && d.timings_ms.total ? " in " + (d.timings_ms.total/1000).toFixed(1) + " s" : "") : esc(d.status)) + '</span></p><ol class="pipe">';
+  steps.forEach(function(s){ h += '<li><span class="st ' + esc(s.status) + '" aria-label="' + esc(s.status) + '"></span><span>' + esc(s.label) + '<span class="eng">' + esc(s.engine || "") + '</span></span><span class="ms">' + (s.ms != null ? (s.ms/1000).toFixed(1) + " s" : "") + '</span></li>'; });
+  h += '</ol>' + (d.error ? '<p class="alert" style="margin-top:12px">' + esc(d.error) + '</p>' : '') + '</div>';
+
+  if (d.facts) { var f = d.facts;
+    h += '<div class="panel"><p class="panel-title">What the model read <button class="info" data-title="Intake agent output" data-info="The model quotes the parent\'s own sentence and translates it, so anyone can check that the facts below came from what the parent actually said.">i</button></p>';
+    h += '<div class="read"><div class="quote"><span class="tag">Parent, ' + esc(f.parent_language_name || f.parent_language || "") + '</span><span lang="' + esc(f.parent_language || "") + '">' + esc(f.parent_quote) + '</span></div><div class="quote"><span class="tag">English</span>' + esc(f.english_gloss) + '</div></div>';
+    h += '<div class="facts">' + [["Baby", f.baby_name || "Not stated"],["Age", f.age_weeks != null ? f.age_weeks + " weeks" : "Not stated"],["Home position", LABEL[f.home_sleep_position] || f.home_sleep_position],["Sleeps in", LABEL[f.sleeps_in_at_home] || f.sleeps_in_at_home || "Not stated"],["Swaddled", yn(f.swaddled_at_home)],["Can roll", yn(f.can_roll)],["Doctor's note", yn(f.medical_note_for_other_position)],["Soft items", (f.soft_items_at_home && f.soft_items_at_home.length) ? f.soft_items_at_home.join(", ") : "Not stated"]].map(function(x){ return '<div class="fact"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>'; }).join("") + '</div></div>';
+  } else if (d.status !== "error") { h += '<div class="panel"><p class="panel-title">What the model read</p><div class="skel" style="width:70%"></div><div class="skel" style="width:50%"></div></div>'; }
+
+  if (d.rules) {
+    h += '<div class="panel"><p class="panel-title">What the rules decided <span class="badge-code">Decided by code, not the model</span><button class="info" data-title="Rule engine" data-info="These verdicts come from plain Python applying published guidance to the facts above. Required means it always applies. Flag means this baby needs extra attention on that point.">i</button></p><div class="tbl-wrap"><table><thead><tr><th>Rule</th><th>Verdict</th><th>Why, for this baby</th><th>Source</th></tr></thead><tbody>';
+    d.rules.forEach(function(r){ h += '<tr><td><b>' + esc(r.title) + '</b></td><td><span class="pill ' + esc(r.verdict) + '">' + esc(r.verdict) + '</span></td><td>' + esc(r.detail) + '</td><td>' + (r.source ? '<a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + esc(r.source.name) + '</a>' : "") + '</td></tr>'; });
+    h += '</tbody></table></div>';
+    if (d.risk) h += '<div class="risk"><span class="pill ' + esc(d.risk.level) + '">' + (d.risk.level === "high" ? "Higher-risk first week" : "Standard first week") + '</span><span>' + esc(d.risk.reason) + '</span></div>';
+    h += '</div>';
+  }
+
+  if ((d.debate && d.debate.length) || d.status === "debating") {
+    h += '<div class="panel"><p class="panel-title">The debate <button class="info" data-title="Two agents argue" data-info="Family voice speaks for the parent\'s routine and comfort. Safety reviewer speaks for the rules. Both are told the code-decided rules are fixed. The moderator writes the plan.">i</button></p><div class="debate">';
+    (d.debate || []).forEach(function(t, i){ h += '<div class="turn ' + esc(t.speaker) + (i >= lastDebateLen ? ' new' : '') + '"><span class="who-t">' + esc(t.name || t.speaker) + '</span>' + esc(t.text) + '</div>'; });
+    if (d.status === "debating") h += '<div class="turn" style="grid-column:1/-1"><div class="skel" style="width:60%"></div></div>';
+    h += '</div>';
+    if (d.guard) h += '<div class="guard"><span class="pill ' + (d.guard.passed ? "ok" : "flag") + '">' + (d.guard.passed ? "Guard passed" : "Plan rewritten by code") + '</span><span>' + (d.guard.passed ? "The code guard approved the moderator's plan on attempt " + esc(d.guard.attempts) + "." : "The guard found " + esc((d.guard.problems || []).join("; ")) + ", so code wrote the plan from the rule text.") + '</span><button class="info" data-title="The guard" data-info="Plain Python checks the moderator\'s plan: back position unless a doctor\'s note exists, only allowed items in the crib, and no wording that suggests tummy or side sleep or soft bedding.">i</button></div>';
+    h += '</div>';
+  }
+
+  if (d.plan) { var p = d.plan;
+    h += '<div class="panel"><p class="panel-title">The first-week plan <button class="info" data-title="The plan" data-info="A short summary for the caregiver and a kind note for the family in their own language, with an English copy for the center\'s records.">i</button></p><p style="margin:0">' + esc(p.caregiver_summary) + '</p>';
+    h += '<div class="facts"><div class="fact"><span>Placement</span><b>' + esc(LABEL[p.placement] || p.placement) + '</b></div><div class="fact"><span>Allowed in crib</span><b>' + esc((p.allowed_in_crib || []).join(", ")) + '</b></div></div>';
+    h += '<div class="plan-notes"><div class="quote"><span class="tag">Note to parent' + (d.facts && d.facts.parent_language_name ? ", " + esc(d.facts.parent_language_name) : "") + '</span><span lang="' + esc(d.facts ? d.facts.parent_language : "") + '">' + esc(p.note_to_parent) + '</span></div><div class="quote"><span class="tag">English copy</span>' + esc(p.note_to_parent_english) + '</div></div>';
+    if (p.transition_tips && p.transition_tips.length) h += '<ul class="tips">' + p.transition_tips.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + '</ul>';
+    h += '</div>';
+  }
+
+  if (d.checks && d.checks.length) {
+    var careUrl = location.origin + (d.care_url || ("/care/" + d.id)) + (MOCK ? "?mock=1" : "");
+    h += '<div class="panel"><p class="panel-title">Nap checks <button class="info" data-title="Nap checks" data-info="Each check is a real Amazon EventBridge Scheduler schedule. In this demo the checks are a minute apart so you can watch one come due. The caregiver confirms each one on their phone.">i</button></p><ul class="checks">';
+    d.checks.forEach(function(c){ h += '<li><span><b>' + esc(c.label) + '</b> <span class="muted small">due ' + esc(fmtTime(c.due_at)) + (c.confirmed_at ? ", confirmed " + esc(fmtTime(c.confirmed_at)) : "") + '</span></span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' + (c.action ? '<span class="act">' + esc(c.action) + '</span>' : '') + '</li>'; });
+    h += '</ul><div class="care-link"><div class="qr" id="qr" aria-label="QR code for the caregiver page"></div><div><p style="margin:0 0 8px;font-weight:600">Scan with a phone to confirm checks as the caregiver</p><a class="url" href="' + esc(careUrl) + '" target="_blank" rel="noopener">' + esc(careUrl) + '</a></div></div></div>';
+  }
+  h += '</div>';
+  lastDebateLen = (d.debate || []).length;
+  var res = $("#results"); var hadQR = $("#qr svg") ? $("#qr").innerHTML : null;
+  res.innerHTML = h; initInfo(res);
+  var q = $("#qr"); if (q) { if (hadQR) q.innerHTML = hadQR; else drawQR(q, location.origin + (d.care_url || ("/care/" + d.id)) + (MOCK ? "?mock=1" : "")); }
+}
+
+/* QR via qrcode-generator, loaded on demand */
+var qrLoading = null;
+function loadQR(){ if (window.qrcode) return Promise.resolve(); if (qrLoading) return qrLoading; qrLoading = new Promise(function(res, rej){ var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); return qrLoading; }
+function drawQR(el, text){ loadQR().then(function(){ var qr = window.qrcode(0, "M"); qr.addData(text); qr.make(); var cur = $("#qr"); if (cur) cur.innerHTML = qr.createSvgTag({cellSize:4, margin:0, scalable:true}); }).catch(function(){ el.innerHTML = '<span class="small" style="color:#1b2230;text-align:center">Open the link on a phone</span>'; }); }
+
+/* ---------- developers ---------- */
+function devExamples(key){
+  var o = location.origin, k = key || "YOUR_KEY";
+  $("#curl1").textContent = "curl -X POST " + o + "/v1/plan \\\n  -H \"x-api-key: " + k + "\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"parent_text\": \"Our son is 9 weeks old and naps in a swing.\"}'";
+  $("#curl2").textContent = "curl " + o + "/v1/plan/PLAN_ID \\\n  -H \"x-api-key: " + k + "\"";
+}
+devExamples();
+$("#keyBtn").addEventListener("click", function(){
+  var b = this, err = $("#keyErr"); err.hidden = true; b.disabled = true; b.textContent = "Requesting...";
+  api("/api/keys", {method:"POST", body:JSON.stringify({name:$("#keyName").value.trim() || undefined})})
+    .then(function(r){ $("#keyVal").textContent = r.api_key; $("#keyOut").classList.add("show"); devExamples(r.api_key); toast("Key created. The examples now use it."); })
+    .catch(function(ex){ err.textContent = "Could not create a key: " + ex.message; err.hidden = false; })
+    .then(function(){ b.disabled = false; b.textContent = "Request another key"; });
+});
+
+/* ---------- care page ---------- */
+var careT = null;
+function renderCare(d){
+  var name = (d.facts && d.facts.baby_name) || "This baby";
+  var checks = d.checks || [];
+  var next = checks.filter(function(c){ return c.status === "due"; })[0] || checks.filter(function(c){ return c.status === "scheduled"; })[0];
+  var h = '<p class="kicker">Caregiver nap check</p><h1 class="care-name">' + esc(name) + '</h1>';
+  h += '<p class="muted" style="margin:0">' + (d.facts && d.facts.age_weeks != null ? esc(d.facts.age_weeks) + " weeks. " : "") + 'Placement: <b style="color:var(--ink)">' + esc(d.plan ? (LABEL[d.plan.placement] || d.plan.placement) : "Back") + '</b>' + (d.plan && d.plan.allowed_in_crib ? ", crib: " + esc(d.plan.allowed_in_crib.join(", ")) : "") + '</p>';
+  if (d.risk && d.risk.level === "high") h += '<div class="care-card" style="background:var(--warn-bg);color:var(--warn);border-color:transparent"><b>Watch closely this week.</b> ' + esc(d.risk.reason) + '</div>';
+  if (d.status !== "done" && !checks.length) h += '<div class="care-card"><p style="margin:0">The plan is still being prepared (' + esc(d.status) + '). This page updates by itself.</p></div>';
+  if (next) {
+    h += '<div class="care-card"><p class="muted small" style="margin:0">' + (next.status === "due" ? "Due now" : "Next check at " + esc(fmtTime(next.due_at))) + '</p><h2 style="font-size:26px;margin-top:4px">' + esc(next.label) + '</h2><p class="muted small" style="margin:8px 0 0">Look at the baby, then tap what you see.</p>';
+    h += '<div class="big"><button class="yes" data-pos="back" data-face="1" data-check="' + esc(next.check_id) + '">On back, face clear</button><button class="no" data-pos="tummy" data-face="1" data-check="' + esc(next.check_id) + '">Not on back</button><button class="face" data-pos="back" data-face="0" data-check="' + esc(next.check_id) + '">Face covered</button></div></div>';
+  } else if (checks.length) { h += '<div class="care-card"><p style="margin:0;font-weight:600">All nap checks for this plan are recorded.</p></div>'; }
+  if (checks.length) { h += '<div class="care-card"><p class="panel-title">Record</p><ul class="checks">'; checks.forEach(function(c){ h += '<li><span>' + esc(c.label) + ' <span class="muted small">' + esc(fmtTime(c.confirmed_at || c.due_at)) + '</span></span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' + (c.action ? '<span class="act">' + esc(c.action) + '</span>' : '') + '</li>'; }); h += '</ul></div>'; }
+  if (d.plan && d.plan.caregiver_summary) h += '<div class="care-card"><p class="panel-title">Plan summary</p><p style="margin:0">' + esc(d.plan.caregiver_summary) + '</p></div>';
+  $("#careBody").innerHTML = h;
+}
+function careLoop(id){
+  clearTimeout(careT);
+  api("/api/plan/" + id).then(function(d){ renderCare(d); }).catch(function(ex){ $("#careBody").innerHTML = '<p class="alert">Could not load this plan: ' + esc(ex.message) + '</p>'; }).then(function(){ careT = setTimeout(function(){ careLoop(id); }, 3000); });
+}
+$("#careBody").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-check]"); if (!b) return;
+  var id = location.pathname.split("/")[2];
+  $$("#careBody .big button").forEach(function(x){ x.disabled = true; });
+  api("/api/check/" + id, {method:"POST", body:JSON.stringify({check_id:b.dataset.check, position:b.dataset.pos, face_clear:b.dataset.face === "1", by: store("fd-cg") || undefined})})
+    .then(function(d){ renderCare(d); var c = (d.checks || []).filter(function(x){ return x.check_id === b.dataset.check; })[0]; toast(c && c.status === "escalated" ? "Action needed. See the instructions on screen." : "Check recorded. Thank you."); })
+    .catch(function(ex){ toast("Could not save: " + ex.message); $$("#careBody .big button").forEach(function(x){ x.disabled = false; }); });
+});
+
+/* ---------- routing ---------- */
+var parts = location.pathname.split("/").filter(Boolean);
+if (parts[0] === "care" && parts[1]) { document.body.classList.add("care"); document.title = "Nap check, First Day"; careLoop(parts[1]); }
+else if (parts[0] === "plan" && parts[1]) { current = parts[1]; showLoading(); startPoll(parts[1], 1000); setTimeout(function(){ var t = $("#try"); if (t) t.scrollIntoView(); }, 50); }
+})();
+</script>
+</body>
+</html>

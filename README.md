@@ -1,0 +1,103 @@
+# First Day
+
+**Two agents argue. The safe-sleep rules decide.**
+
+A parent describes their baby in their own words, in any language. A team of Strands agents turns that into a first-week safe-sleep plan for the child care room, and EventBridge Scheduler books the extra nap checks that the caregiver confirms from a phone.
+
+Live: https://nf6sfjvxihxwphmqguha4nwmcy0dvdhy.lambda-url.us-west-2.on.aws/
+
+Built in 60 minutes at the AWS re:Invent 2026 Builder Loft, Agent Dash (Day 1).
+
+## Why the first day
+
+| Finding | Source |
+| --- | --- |
+| 20.4% of SIDS deaths in the study happened in child care | Moon, Patel, McDermott Shaefer. *Pediatrics* 2000;106(2):295-300. [doi:10.1542/peds.106.2.295](https://doi.org/10.1542/peds.106.2.295) |
+| Of the child care deaths where time in care was known, about a third happened in the first week, and about half of those on the first day | Same study |
+| Babies placed on their stomach who were not used to it had a much higher risk | Same study; [AAP 2022 policy statement](https://doi.org/10.1542/peds.2022-057990) |
+| Federal child care funding requires states to cover safe sleep and SIDS prevention | [45 CFR 98.41](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-E/section-98.41) |
+
+The riskiest moment is the gap between how a baby sleeps at home and how it sleeps in care. That gap is usually described by a parent at drop-off, in a hurry, sometimes in a language the caregiver does not speak. First Day reads that description and makes the gap visible before the first nap.
+
+## How it works
+
+```mermaid
+flowchart LR
+    P["Parent's words<br/>(any language)"] --> I["Intake agent<br/>Strands + Bedrock<br/>structured output"]
+    I --> R["Rule engine<br/>plain Python<br/>AAP 2022, CFOC 3.1.4"]
+    R --> D1["Family voice agent"]
+    R --> D2["Safety reviewer agent"]
+    D1 --> M["Moderator agent<br/>tool: lookup_rule"]
+    D2 --> M
+    M --> G{"Guard<br/>plain Python"}
+    G -- "fails" --> M
+    G -- "passes" --> S["DynamoDB<br/>plan saved"]
+    S --> E["EventBridge Scheduler<br/>one-time nap checks"]
+    E --> L["Lambda marks check due"]
+    L --> C["Caregiver's phone<br/>confirms: on back, face clear"]
+```
+
+1. **Listen.** The intake agent reads the parent's message and returns typed facts (age, usual sleep position at home, swaddling, rolling, soft items) plus the exact sentence it relied on and an English gloss.
+2. **Decide.** A rule engine in plain Python applies published guidance. The model never decides what is safe.
+3. **Argue.** Two agents debate how to run the first week: one speaks for the family's routine, one for the safety rules. Both are told the rules are fixed. A moderator agent writes the plan and a note to the parent in the parent's language.
+4. **Check.** A guard in plain Python rejects any plan that places the baby anywhere but on its back (unless there is a written medical exception) or allows items outside the safe list. It retries once, then falls back to a plan written from the rule text.
+5. **Act.** The plan is saved, and EventBridge Scheduler books one-time nap checks that call the Lambda back. The caregiver scans a QR code and confirms each check from a phone. Anything other than "on back, face clear" is escalated with a written action.
+
+## AWS and Strands, and why each one
+
+| Piece | Role |
+| --- | --- |
+| Strands Agents | Four agents: intake (structured output), Family voice, Safety reviewer, moderator (structured output plus a `@tool`) |
+| Amazon Bedrock | Claude Sonnet 4.6 in us-west-2 for reading any language and writing the parent note |
+| AWS Lambda + Function URL | One function serves the website, the API and the background worker (async self-invoke) |
+| Amazon DynamoDB | Plans, check confirmations and API keys |
+| Amazon EventBridge Scheduler | One-time schedules per nap check that call the Lambda back at the right minute, then delete themselves |
+| Python rule engine and guard | Every safety decision, with its source |
+
+## Use it as a service
+
+Request a key on the site (Developers section), then:
+
+```bash
+curl -X POST "$URL/v1/plan" -H "x-api-key: $KEY" -H "content-type: application/json" \
+  -d '{"parent_text": "My son Leo is 10 weeks old and sleeps on his side at home."}'
+curl "$URL/v1/plan/<id>" -H "x-api-key: $KEY"
+```
+
+## Reuse this pattern
+
+The engine is "the model listens, code decides, agents explain, a schedule follows up". To point it at another handover with a known risk window, change two files:
+
+- `app/rules.py`: the rules and their sources
+- `app/agents.py`: the facts schema and the two debate positions
+
+Examples: a medication handover between hospital shifts, a new worker's first week on a construction site, a dog's first night at a boarding kennel.
+
+## Run it yourself
+
+Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), AWS credentials with Bedrock model access to Claude Sonnet 4.6 in us-west-2.
+
+```bash
+python infra/deploy.py          # creates the table, roles, Lambda and public URL; prints the URL
+python app/smoke.py             # runs the full agent pipeline locally against Bedrock, no AWS resources needed
+```
+
+## Testing
+
+- `python app/smoke.py` runs a Spanish-language parent message through all four agents, the rule engine and the guard, and prints the plan.
+- Open the site with `?mock=1` to see the full interface with a recorded plan and no backend.
+
+## Limits
+
+- First Day supports supervision and record keeping. It does not diagnose, and it is not medical advice.
+- The demo compresses the check interval to one minute so a full cycle fits in a live demo.
+- State licensing rules vary. The rule engine uses national guidance (AAP 2022, Caring for Our Children 3.1.4.1 and 3.1.4.2) and is built to take a state's rules as another file.
+
+## References
+
+- Moon RY, Carlin RF, Hand I. Sleep-Related Infant Deaths: Updated 2022 Recommendations. *Pediatrics* 2022;150(1):e2022057990. https://doi.org/10.1542/peds.2022-057990
+- Moon RY, Patel KM, McDermott Shaefer SJ. Sudden infant death syndrome in child care settings. *Pediatrics* 2000;106(2):295-300. https://doi.org/10.1542/peds.106.2.295
+- Caring for Our Children, Standard 3.1.4.1 Safe Sleep Practices. https://nrckids.org/CFOC/Database/3.1.4.1
+- Caring for Our Children, Standard 3.1.4.2 Swaddling. https://nrckids.org/CFOC/Database/3.1.4.2
+- 45 CFR 98.41 Health and safety requirements. https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-E/section-98.41
+- NICHD Safe to Sleep. https://safetosleep.nichd.nih.gov/
