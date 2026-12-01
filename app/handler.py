@@ -17,7 +17,7 @@ STEPS = [
     ("schedule", "First-week nap checks are scheduled", "Amazon EventBridge Scheduler"),
 ]
 
-ESCALATION = ("Pick the baby up now. Place them on their back on the bare crib, check breathing and colour, "
+ESCALATION = ("Pick the baby up now. Place them on their back on the bare crib, check breathing and color, "
               "tell the lead teacher, and write it in the sleep log. Tell the family at pickup.")
 
 HTML_CACHE = None
@@ -108,7 +108,7 @@ def run_pipeline(pid, schedule=True):
         doc["status"] = "listening"; _step(doc, "listen", "running"); store.put_plan(doc)
         t = store.now_ms()
         facts = agents.run_intake(doc["parent_text"])
-        doc["facts"] = facts; _step(doc, "listen", "done", store.now_ms() - t)
+        doc["facts"] = guard.clean(facts); _step(doc, "listen", "done", store.now_ms() - t)
 
         # 2 rules
         doc["status"] = "rules"; _step(doc, "rules", "running"); store.put_plan(doc)
@@ -116,6 +116,17 @@ def run_pipeline(pid, schedule=True):
         ev = rule_engine.evaluate(facts)
         doc["rules"], doc["risk"] = ev["rules"], ev["risk"]
         _step(doc, "rules", "done", store.now_ms() - t)
+
+        if ev["checks"] == 0:  # not about an infant: nothing to plan, finish cleanly
+            for k in ("debate", "guard", "schedule"):
+                _step(doc, k, "done", 0)
+            doc["plan"] = {"caregiver_summary": "This message does not describe a baby under 12 months, so no safe-sleep plan is needed.",
+                           "note_to_parent": "", "note_to_parent_english": "", "placement": "back",
+                           "allowed_in_crib": [], "transition_tips": []}
+            doc["guard"] = {"passed": True, "attempts": 0, "problems": []}
+            doc["checks"] = []
+            doc["status"] = "done"; store.put_plan(doc)
+            return doc
 
         # 3 debate
         doc["status"] = "debating"; _step(doc, "debate", "running"); store.put_plan(doc)
@@ -197,7 +208,10 @@ def _confirm(pid, body):
             if pos == "back" and face:
                 c["status"], c["action"] = "done", "On back, face clear. Logged."
             else:
-                c["status"], c["action"] = "escalated", ESCALATION
+                if face and (doc.get("facts") or {}).get("can_roll") and pos != "back":
+                    c["status"], c["action"] = "done", "Rolled on their own and face is clear, so they may stay (AAP 2022). Logged."
+                else:
+                    c["status"], c["action"] = "escalated", ESCALATION
             store.put_plan(doc)
             return _resp(200, doc)
     return _resp(404, {"error": "check not found"})

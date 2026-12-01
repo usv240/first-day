@@ -19,6 +19,7 @@ def _model(mid):
 
 
 class InfantFacts(BaseModel):
+    about_an_infant: bool = Field(True, description="False if the message is not about a baby under 12 months old")
     baby_name: Optional[str] = Field(None, description="Baby's first name if given, else null")
     age_weeks: Optional[int] = Field(None, description="Age in weeks. Convert months to weeks (1 month = 4.3 weeks). Null if unknown")
     home_sleep_position: Literal["back", "side", "tummy", "unknown"] = Field(

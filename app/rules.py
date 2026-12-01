@@ -32,8 +32,8 @@ RULE_TEXT = {
           "In child care, any other position needs a written exception from the baby's health care provider.",
     "R2": "Use a firm, flat, level sleep surface with only a fitted sheet. No pillows, bumpers, toys or loose blankets.",
     "R3": "Swaddling is not necessary or recommended in child care. Stop swaddling once a baby shows signs of trying to roll. Never use weighted swaddles.",
-    "R4": "A baby who is not used to sleeping on their back at home is in the highest-risk transition. "
-          "Watch the first naps closely and talk with the family the same day.",
+    "R4": "Keep the sleep position the same at home and in care. Research flags a baby put to sleep in a position "
+          "they are not used to, most of all the tummy, as the highest risk.",
     "R5": "If a baby falls asleep in a swing, car seat or on a person, move them to a flat crib as soon as possible.",
     "R6": "A baby who can roll both ways may stay in the position they roll into, but is still placed on their back to start.",
     "R7": "A pacifier at sleep time is fine. Do not hang it around the neck or clip it to clothing during sleep.",
@@ -56,6 +56,12 @@ def evaluate(facts: dict) -> dict:
 
     rules = []
 
+    if facts.get("about_an_infant") is False:
+        rules.append(_rule("R0", "Not about an infant", "ok",
+                           "This message does not describe a baby under 12 months, so no safe-sleep plan or nap checks are needed.",
+                           AAP_2022))
+        return {"rules": rules, "risk": {"level": "standard", "reason": "Not about an infant under 12 months."}, "checks": 0}
+
     if age is not None and age >= 52:
         rules.append(_rule("R0", "Over 12 months", "ok",
                            f"At {age} weeks the infant safe-sleep rules no longer strictly apply. The plan below is a courtesy.",
@@ -76,9 +82,10 @@ def evaluate(facts: dict) -> dict:
             detail = ("We could not tell how the baby sleeps at home. Treat the first week as the highest-risk transition "
                       "until the family confirms back sleeping.")
         else:
-            detail = (f"At home the baby sleeps on their {home_pos}. Back sleep in care will be new, and a baby who is "
-                      "not used to the position is the one research flags most. Extra checks in the first week, and a "
-                      "conversation with the family today.")
+            detail = (f"At home the baby sleeps on their {home_pos}; in care it will be the back. Research flags a baby "
+                      "put in a sleep position they are not used to, most of all the tummy, as the highest risk. Once "
+                      "the baby gets used to back sleep in care, tummy sleep at home becomes exactly that. Help the "
+                      "family move to back sleep at home too, and watch the first naps closely.")
         rules.append(_rule("R4", "First-week transition", "flag", detail, MOON_2000))
     else:
         rules.append(_rule("R4", "First-week transition", "ok",
@@ -120,12 +127,12 @@ def evaluate(facts: dict) -> dict:
 
     rules.append(_rule("R7", "Pacifier", "ok", RULE_TEXT["R7"], AAP_2022))
     rules.append(_rule("R8", "Program duty", "required",
-                       "Licensed programs receiving CCDF funds must train staff on safe sleep and SIDS risk reduction.",
+                       "States that use federal child care (CCDF) funds must require safe sleep and SIDS risk reduction practices and training for the providers those funds pay.",
                        CFR_9841))
 
     if home_pos != "back" and not med_note:
         risk = {"level": "high",
-                "reason": "Not used to back sleep at home: the highest-risk transition in the first week (Moon 2000)."}
+                "reason": "Home and care sleep positions differ. A baby put on their tummy when not used to it is the highest-risk pattern (Moon 2000), so the family and the room aim for back sleep everywhere."}
         checks = 3
     elif bad_soft or where in ("swing", "car_seat", "bed_with_parent") or swaddled or can_roll:
         risk = {"level": "standard", "reason": "Back sleeper at home, with home habits to change in care."}

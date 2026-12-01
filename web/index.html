@@ -126,6 +126,7 @@ section.hero{border-top:0;padding:72px 0 64px}
 /* try it */
 .try-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start}
 @media (max-width:980px){.try-grid{grid-template-columns:1fr}}
+.try-grid.has-plan{grid-template-columns:1fr}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);min-width:0}
 .panel-title{display:flex;align-items:center;gap:8px;font:600 15px var(--sans);margin:0 0 12px}
 label.lbl{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;margin-bottom:8px}
@@ -566,11 +567,11 @@ function mockDoc(id){
   if (t >= 3) doc.facts = { baby_name:"Sofía", age_weeks:14, home_sleep_position:"tummy", swaddled_at_home:true, can_roll:false, medical_note_for_other_position:false, soft_items_at_home:["blanket"], sleeps_in_at_home:"crib", parent_language:"es", parent_language_name:"Spanish", parent_quote:"En casa siempre duerme boca abajo porque así se calma, y la envolvemos en una mantita.", english_gloss:"At home she always sleeps on her tummy because that is how she settles, and we wrap her in a little blanket." };
   if (t >= 3.6) { doc.rules = [
     {id:"R1",title:"Back to sleep, every sleep",verdict:"required",detail:"Place Sofía on her back for every nap in care.",source:{name:"AAP 2022",url:"https://doi.org/10.1542/peds.2022-057990"}},
-    {id:"R2",title:"Not used to back sleeping",verdict:"flag",detail:"Home position is tummy. First naps on the back carry extra risk, so watch closely and tell the family today.",source:{name:"Moon 2000",url:"https://doi.org/10.1542/peds.106.2.295"}},
+    {id:"R2",title:"Same position everywhere",verdict:"flag",detail:"Home position is tummy; in care it is the back. A baby put on the tummy when not used to it is the highest-risk pattern, so help the family move to back sleep at home too.",source:{name:"Moon 2000",url:"https://doi.org/10.1542/peds.106.2.295"}},
     {id:"R3",title:"No swaddling in care",verdict:"flag",detail:"Swaddled at home. Use a wearable blanket in care instead.",source:{name:"CFOC 3.1.4.2",url:"https://nrckids.org/CFOC/Database/3.1.4.2"}},
     {id:"R4",title:"Bare crib",verdict:"flag",detail:"Blanket used at home. In care: fitted sheet only.",source:{name:"CFOC 3.1.4.1",url:"https://nrckids.org/CFOC/Database/3.1.4.1"}},
     {id:"R5",title:"Seen and heard while asleep",verdict:"required",detail:"Keep Sofía in sight and hearing during every nap.",source:{name:"CFOC 3.1.4.1",url:"https://nrckids.org/CFOC/Database/3.1.4.1"}}];
-    doc.risk = {level:"high",reason:"Home position is tummy, so the first week brings an unaccustomed back position. Extra checks scheduled."}; }
+    doc.risk = {level:"high",reason:"Home and care sleep positions differ. A baby put on their tummy when not used to it is the highest-risk pattern, so the family and the room aim for back sleep everywhere. Extra checks scheduled."}; }
   if (t >= 5) doc.debate.push({speaker:"advocate",name:"Family voice",text:"Sofía's parents settle her on her tummy because nothing else works. If day one is a crying battle, they may lose trust. Let us give them a gentle path: practice back naps at home this weekend, and let them bring her familiar wearable blanket."});
   if (t >= 6.6) doc.debate.push({speaker:"safety",name:"Safety reviewer",text:"The back position is fixed in care, and the home tummy habit is exactly why the first naps need closer watching. Agree on the home practice, but the plan must say back, bare crib, no swaddle, and checks in the first naps."});
   if (t >= 8) doc.debate.push({speaker:"moderator",name:"Moderator",text:"Both agree on the goal: a calm first week on the back. The plan keeps every rule and adds a home practice weekend, a familiar wearable blanket and close checks for the first naps."});
@@ -633,6 +634,7 @@ function yn(v){ return v === true ? "Yes" : v === false ? "No" : "Not stated"; }
 function fmtTime(iso){ try { return new Date(iso).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}); } catch (e) { return iso; } }
 var lastDebateLen = -1;
 function renderPlan(d){
+  var tg = document.querySelector(".try-grid"); if (tg) tg.classList.add("has-plan");
   var steps = (d.steps && d.steps.length) ? d.steps : DEFAULT_STEPS.map(function(s){ return {key:s[0],label:s[1],engine:s[2],status:"pending",ms:null}; });
   var h = '<div class="result">';
   h += '<div class="panel"><p class="panel-title">Pipeline <button class="info" data-title="Live pipeline" data-info="Each row is one step running on AWS. The plan is saved after every step, and this page reads it back every second.">i</button><span class="muted small" style="margin-left:auto">' + (d.status === "done" ? "Finished" + (d.timings_ms && d.timings_ms.total ? " in " + (d.timings_ms.total/1000).toFixed(1) + " s" : "") : esc(d.status)) + '</span></p><ol class="pipe">';
@@ -715,7 +717,7 @@ function renderCare(d){
   if (d.status !== "done" && !checks.length) h += '<div class="care-card"><p style="margin:0">The plan is still being prepared (' + esc(d.status) + '). This page updates by itself.</p></div>';
   if (next) {
     h += '<div class="care-card"><p class="muted small" style="margin:0">' + (next.status === "due" ? "Due now" : "Next check at " + esc(fmtTime(next.due_at))) + '</p><h2 style="font-size:26px;margin-top:4px">' + esc(next.label) + '</h2><p class="muted small" style="margin:8px 0 0">Look at the baby, then tap what you see.</p>';
-    h += '<div class="big"><button class="yes" data-pos="back" data-face="1" data-check="' + esc(next.check_id) + '">On back, face clear</button><button class="no" data-pos="tummy" data-face="1" data-check="' + esc(next.check_id) + '">Not on back</button><button class="face" data-pos="back" data-face="0" data-check="' + esc(next.check_id) + '">Face covered</button></div></div>';
+    h += '<div class="big"><button class="yes" data-pos="back" data-face="1" data-check="' + esc(next.check_id) + '">On back, face clear</button><button class="no" data-pos="tummy" data-face="1" data-check="' + esc(next.check_id) + '">Other position</button><button class="face" data-pos="back" data-face="0" data-check="' + esc(next.check_id) + '">Face covered</button></div></div>';
   } else if (checks.length) { h += '<div class="care-card"><p style="margin:0;font-weight:600">All nap checks for this plan are recorded.</p></div>'; }
   if (checks.length) { h += '<div class="care-card"><p class="panel-title">Record</p><ul class="checks">'; checks.forEach(function(c){ h += '<li><span>' + esc(c.label) + ' <span class="muted small">' + esc(fmtTime(c.confirmed_at || c.due_at)) + '</span></span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' + (c.action ? '<span class="act">' + esc(c.action) + '</span>' : '') + '</li>'; }); h += '</ul></div>'; }
   if (d.plan && d.plan.caregiver_summary) h += '<div class="care-card"><p class="panel-title">Plan summary</p><p style="margin:0">' + esc(d.plan.caregiver_summary) + '</p></div>';
