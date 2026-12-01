@@ -53,6 +53,7 @@ flowchart LR
 | Amazon Bedrock | Claude Sonnet 4.6 in us-west-2 for reading any language and writing the parent note |
 | AWS Lambda + Function URL | One function serves the website, the API and the background worker (async self-invoke) |
 | Amazon DynamoDB | Plans, check confirmations and API keys |
+| Amazon S3 | A permanent JSON record of every finished plan, downloadable from the site through a short-lived presigned link |
 | Amazon EventBridge Scheduler | One-time schedules per nap check that call the Lambda back at the right minute, then delete themselves |
 | Python rule engine and guard | Every safety decision, with its source |
 
@@ -65,6 +66,20 @@ curl -X POST "$URL/v1/plan" -H "x-api-key: $KEY" -H "content-type: application/j
   -d '{"parent_text": "My son Leo is 10 weeks old and sleeps on his side at home."}'
 curl "$URL/v1/plan/<id>" -H "x-api-key: $KEY"
 ```
+
+### As an MCP tool for any agent
+
+First Day is also a live MCP server (streamable HTTP, stateless). Point Claude Code, Kiro, Amazon Q or a Strands agent at `$URL/mcp`:
+
+```json
+{ "mcpServers": { "first-day": { "type": "http", "url": "https://nf6sfjvxihxwphmqguha4nwmcy0dvdhy.lambda-url.us-west-2.on.aws/mcp" } } }
+```
+
+Tools: `first_day_plan` (the full pipeline, about 25 seconds) and `first_day_rules` (the rule text and sources, instant).
+
+### Demo presets
+
+Four parent messages (Spanish, English, Hindi) are on the site to view, download as JSON and run: `GET /api/presets`, `GET /presets/<key>.json`. Every finished plan downloads as JSON from `GET /api/plan/<id>/download`.
 
 ## Reuse this pattern
 

@@ -180,8 +180,96 @@ def run_pipeline(pid, schedule=True):
             if s["status"] == "running":
                 s["status"] = "error"
     doc["timings_ms"] = {"total": store.now_ms() - t0}
+    if doc["status"] == "done":
+        doc["record_url"] = f"/api/plan/{pid}/download"
     store.put_plan(doc)
+    if doc["status"] == "done":
+        _save_record(doc)
     return doc
+
+
+def _save_record(doc):
+    """Keep a permanent copy of the finished plan in Amazon S3 (the family's and the room's record)."""
+    bucket = os.environ.get("BUCKET")
+    if not bucket:
+        return
+    try:
+        import boto3
+        boto3.client("s3").put_object(Bucket=bucket, Key=f"records/{doc['id']}.json",
+                                      Body=json.dumps(doc, ensure_ascii=False, indent=2).encode("utf-8"),
+                                      ContentType="application/json")
+    except Exception:
+        traceback.print_exc()
+
+
+def _download(pid):
+    bucket = os.environ.get("BUCKET")
+    if bucket:
+        try:
+            import boto3
+            s3 = boto3.client("s3")
+            doc = store.get_plan(pid)
+            if doc:  # refresh so confirmed checks are included
+                _save_record(doc)
+            url = s3.generate_presigned_url("get_object", ExpiresIn=600, Params={
+                "Bucket": bucket, "Key": f"records/{pid}.json",
+                "ResponseContentDisposition": f'attachment; filename="first-day-plan-{pid}.json"'})
+            return {"statusCode": 302, "headers": {"location": url}, "body": ""}
+        except Exception:
+            traceback.print_exc()
+    doc = store.get_plan(pid)
+    if not doc:
+        return _resp(404, {"error": "plan not found"})
+    return _resp(200, doc, {"content-disposition": f'attachment; filename="first-day-plan-{pid}.json"'})
+
+
+# ---------------- MCP (streamable HTTP, stateless, JSON responses) ----------------
+
+MCP_TOOLS = [
+    {"name": "first_day_plan",
+     "description": "Turn a parent's description of their baby (any language) into a first-week safe-sleep plan for "
+                    "child care: typed facts, code-decided rules with sources, a two-agent debate, a guarded plan, "
+                    "a note to the parent in their language, and scheduled nap checks. Takes about 25 seconds.",
+     "inputSchema": {"type": "object", "properties": {"parent_text": {"type": "string", "description": "What the parent said"}},
+                     "required": ["parent_text"]}},
+    {"name": "first_day_rules",
+     "description": "List the safe-sleep rules First Day applies, with their sources. Instant, no model.",
+     "inputSchema": {"type": "object", "properties": {}}},
+]
+
+
+def _mcp(body):
+    rid, method, params = body.get("id"), body.get("method"), body.get("params") or {}
+    if rid is None:  # notification
+        return {"statusCode": 202, "headers": {}, "body": ""}
+    def ok(result):
+        return _resp(200, {"jsonrpc": "2.0", "id": rid, "result": result})
+    if method == "initialize":
+        return ok({"protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                   "capabilities": {"tools": {}},
+                   "serverInfo": {"name": "first-day", "version": "1.0.0"}})
+    if method == "ping":
+        return ok({})
+    if method == "tools/list":
+        return ok({"tools": MCP_TOOLS})
+    if method == "tools/call":
+        name, args = params.get("name"), params.get("arguments") or {}
+        if name == "first_day_rules":
+            import rules as rule_engine
+            return ok({"content": [{"type": "text", "text": json.dumps(rule_engine.RULE_TEXT, indent=2)}]})
+        if name == "first_day_plan":
+            text = (args.get("parent_text") or "").strip()[:4000]
+            if not text:
+                return ok({"isError": True, "content": [{"type": "text", "text": "parent_text is required"}]})
+            pid = secrets.token_hex(4)
+            store.put_plan(new_doc(pid, text))
+            doc = run_pipeline(pid)
+            out = {k: doc.get(k) for k in ("id", "status", "facts", "risk", "rules", "guard", "plan", "checks")}
+            out["view"] = f"/plan/{pid}"
+            return ok({"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
+                       "structuredContent": out})
+        return _resp(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": "unknown tool"}})
+    return _resp(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "method not found"}})
 
 
 def _check_due(pid, cid):
@@ -237,6 +325,25 @@ def handler(event, context):
             return _resp(204, {})
         if method == "GET" and (path == "/" or path.startswith("/care/") or path.startswith("/plan/")):
             return _html()
+        if path == "/mcp":
+            if method == "POST":
+                return _mcp(_body(event))
+            return _resp(405, {"error": "POST JSON-RPC to /mcp"}, {"allow": "POST"})
+        if method == "GET" and path == "/api/presets":
+            import presets
+            return _resp(200, {"presets": presets.PRESETS})
+        if method == "GET" and path.startswith("/presets/") and path.endswith(".json"):
+            import presets
+            p = presets.find(path.split("/")[-1][:-5])
+            if not p:
+                return _resp(404, {"error": "preset not found"})
+            return _resp(200, p, {"content-disposition": f'attachment; filename="first-day-preset-{p["key"]}.json"'})
+        if method == "GET" and path.startswith("/api/plan/") and path.endswith("/download"):
+            return _download(path.split("/")[-2])
+        if method == "GET" and path.startswith("/v1/plan/") and path.endswith("/download"):
+            if not store.use_key(headers.get("x-api-key", "")):
+                return _resp(401, {"error": "missing or unknown api key"})
+            return _download(path.split("/")[-2])
         if path == "/api/health":
             return _resp(200, {"ok": True, "model": os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6"),
                                "region": os.environ.get("AWS_REGION")})

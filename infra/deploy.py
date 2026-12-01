@@ -32,6 +32,7 @@ ddb = session.client("dynamodb")
 lam = session.client("lambda")
 s3 = session.client("s3")
 account = session.client("sts").get_caller_identity()["Account"]
+BUCKET = f"{NAME}-artifacts-{account}-{REGION}"
 
 
 PLACEHOLDER = (
@@ -108,7 +109,7 @@ def build_zip():
             if f.endswith(".py") and f != "smoke.py":
                 z.write(os.path.join(app_dir, f), f)  # flat: import rules
                 z.write(os.path.join(app_dir, f), f"app/{f}")  # package: from app import rules
-        web = os.path.join(ROOT, "web", "index.html")
+        web = os.environ.get("FD_WEB") or os.path.join(ROOT, "web", "index.html")
         if os.path.exists(web):
             z.write(web, "web/index.html")
     data = buf.getvalue()
@@ -117,7 +118,7 @@ def build_zip():
 
 
 def upload_code(data):
-    bucket = f"{NAME}-artifacts-{account}-{REGION}"
+    bucket = BUCKET
     try:
         s3.create_bucket(Bucket=bucket, CreateBucketConfiguration={"LocationConstraint": REGION})
     except ClientError as e:
@@ -146,6 +147,7 @@ def main():
             {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": fn_arn},
             {"Effect": "Allow", "Action": ["scheduler:CreateSchedule", "scheduler:DeleteSchedule"], "Resource": "*"},
             {"Effect": "Allow", "Action": "iam:PassRole", "Resource": sched_role},
+            {"Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{BUCKET}/records/*"},
         ]},
     )
     if created:
@@ -155,7 +157,7 @@ def main():
     code = upload_code(build_zip())
     env = {"Variables": {
         "TABLE_NAME": NAME, "FUNCTION_ARN": fn_arn, "SCHEDULER_ROLE_ARN": sched_role,
-        "MODEL_ID": MODEL_ID, "FAST_MODEL_ID": FAST_MODEL_ID, "DEMO_CHECK_MINUTES": "1",
+        "BUCKET": BUCKET, "MODEL_ID": MODEL_ID, "FAST_MODEL_ID": FAST_MODEL_ID, "DEMO_CHECK_MINUTES": "1",
     }}
     try:
         lam.get_function(FunctionName=NAME)
