@@ -23,6 +23,15 @@ Built in the 60-minute session at the AWS re:Invent 2026 Builder Loft (Agent Das
 
 The key moment is the move from how a baby sleeps at home to how it sleeps in care. A parent usually describes that at drop-off, in a hurry, sometimes in another language. First Day reads that description and puts the plan in place before the first nap.
 
+
+## Screenshots
+
+| Landing page | What the model read, and the rules decided by code |
+| --- | --- |
+| ![Landing page](docs/screenshots/1-landing.png) | ![Model read and rules](docs/screenshots/2-model-read-and-rules.png) |
+| **The debate, and the note to the parent in Spanish** | **Caregiver nap check on a phone** |
+| ![Debate and plan](docs/screenshots/3-debate-and-plan.png) | ![Caregiver phone](docs/screenshots/4-caregiver-phone.png) |
+
 ## What makes it unique
 
 - **Two agents debate inside fixed rules.** A Family voice and a Safety reviewer argue how to run the first week. Code decides the rules, so the debate focuses on what helps the family.
