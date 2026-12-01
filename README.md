@@ -5,6 +5,8 @@
 A parent describes their baby in their own words, in any language, and First Day turns that into a first-week safe-sleep plan for the child care room, with nap checks the caregiver confirms from a phone.
 
 - Live: https://nf6sfjvxihxwphmqguha4nwmcy0dvdhy.lambda-url.us-west-2.on.aws/
+
+Demo video (92 s): https://youtu.be/ngHBL0nemTM
 - Code: https://github.com/usv240/first-day
 
 Built in the 60-minute session at the AWS re:Invent 2026 Builder Loft (Agent Dash, Day 1) by one builder directing parallel Claude Code agents. Every commit is timestamped in the session.
