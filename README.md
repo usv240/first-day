@@ -6,6 +6,8 @@ A parent describes their baby in their own words, in any language. A team of Str
 
 Live: https://nf6sfjvxihxwphmqguha4nwmcy0dvdhy.lambda-url.us-west-2.on.aws/
 
+Code: https://github.com/usv240/first-day
+
 Built in 60 minutes at the AWS re:Invent 2026 Builder Loft, Agent Dash (Day 1).
 
 ## Why the first day
@@ -90,6 +92,8 @@ python app/smoke.py             # runs the full agent pipeline locally against B
 ## Limits
 
 - First Day supports supervision and record keeping. It does not diagnose, and it is not medical advice.
+- API keys are self-serve for the demo and the website's own `/api/plan` route is open, so anyone at the event can try it. Production use would add Cognito sign-in and usage plans.
+- Messages that do not describe a baby under 12 months finish with no plan and no nap checks.
 - The demo compresses the check interval to one minute so a full cycle fits in a live demo.
 - State licensing rules vary. The rule engine uses national guidance (AAP 2022, Caring for Our Children 3.1.4.1 and 3.1.4.2) and is built to take a state's rules as another file.
 
