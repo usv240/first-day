@@ -8,7 +8,7 @@ Live: https://nf6sfjvxihxwphmqguha4nwmcy0dvdhy.lambda-url.us-west-2.on.aws/
 
 Code: https://github.com/usv240/first-day
 
-Built in 60 minutes at the AWS re:Invent 2026 Builder Loft, Agent Dash (Day 1).
+Built in 60 minutes at the AWS re:Invent 2026 Builder Loft, Agent Dash (Day 1), by one builder directing parallel Claude Code agents (backend, frontend, infrastructure, and an independent judge that audited each version). Every commit in this repo is timestamped inside the session window.
 
 ## Why the first day
 
