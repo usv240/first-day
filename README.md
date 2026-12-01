@@ -137,7 +137,7 @@ python app/smoke.py             # runs the full agent pipeline locally against B
 ## Limits
 
 - First Day supports supervision and record keeping. It does not diagnose, and it is not medical advice.
-- API keys are self-serve for the demo and the website's own `/api/plan` route is open, so anyone at the event can try it. Production use would add Cognito sign-in and usage plans.
+- Open by design: no sign-in, so anyone can try it in one click. API keys are self-serve and issued on the site, and every call through `/v1` is counted against its key.
 - Messages that do not describe a baby under 12 months finish with no plan and no nap checks.
 - The guard checks the placement, the crib items and the English text. The note in the parent's language is written from the same checked plan by the same model call, and is shown next to its English copy so staff can compare.
 - The demo compresses the check interval to one minute so a full cycle fits in a live demo.
