@@ -25,6 +25,7 @@ The riskiest moment is the gap between how a baby sleeps at home and how it slee
 
 ```mermaid
 flowchart LR
+    classDef code fill:#e8f0ea,stroke:#2f6b4f
     P["Parent's words<br/>(any language)"] --> I["Intake agent<br/>Strands + Bedrock<br/>structured output"]
     I --> R["Rule engine<br/>plain Python<br/>AAP 2022, CFOC 3.1.4"]
     R --> D1["Family voice agent"]
@@ -53,9 +54,23 @@ flowchart LR
 | Amazon Bedrock | Claude Sonnet 4.6 in us-west-2 for reading any language and writing the parent note |
 | AWS Lambda + Function URL | One function serves the website, the API and the background worker (async self-invoke) |
 | Amazon DynamoDB | Plans, check confirmations and API keys |
+| Amazon CloudWatch and AWS X-Ray | Metrics from one structured log line per plan, and traces for every request |
 | Amazon S3 | A permanent JSON record of every finished plan, downloadable from the site through a short-lived presigned link |
 | Amazon EventBridge Scheduler | One-time schedules per nap check that call the Lambda back at the right minute, then delete themselves |
 | Python rule engine and guard | Every safety decision, with its source |
+
+## Built to stay up
+
+| Area | What First Day does |
+| --- | --- |
+| Model backups | Every agent call runs through a failover chain: Claude Sonnet 4.6 (US cross-region), then Sonnet 4.6 (global cross-region), then Claude Haiku 4.5. Each switch is logged and shown on the plan |
+| Safety backup | If the moderator's plan fails the guard twice, code writes the plan from the rule text |
+| Scheduler backup | If an EventBridge Scheduler callback is late, any check past its time shows as due the next time the plan is read |
+| Data backups | DynamoDB point-in-time recovery (35 days), plus a JSON copy of every finished plan in Amazon S3 |
+| Observability | CloudWatch metrics in the `FirstDay` namespace (plan latency, intake, debate and guard time, guard attempts, model failovers, high-risk plans) through Embedded Metric Format, AWS X-Ray active tracing, and every step timed on screen |
+| Scale | Lambda scales per request, DynamoDB is on-demand, and each nap check is its own one-time schedule that deletes itself. One command deploys it all: `python infra/deploy.py` |
+
+Check it live: `GET /api/health` lists the models, services, backups and observability settings.
 
 ## Use it as a service
 
