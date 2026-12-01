@@ -117,6 +117,7 @@ python app/smoke.py             # runs the full agent pipeline locally against B
 
 ## Testing
 
+- `python app/test_guard.py` runs 11 offline checks of the guard and the rule engine (no AWS, no model): tummy placement rejected, a pillow rejected, "prevents SIDS" rejected, a clean plan passes, a non-infant message schedules nothing.
 - `python app/smoke.py` runs a Spanish-language parent message through all four agents, the rule engine and the guard, and prints the plan.
 - Open the site with `?mock=1` to see the full interface with a recorded plan and no backend.
 
@@ -125,6 +126,7 @@ python app/smoke.py             # runs the full agent pipeline locally against B
 - First Day supports supervision and record keeping. It does not diagnose, and it is not medical advice.
 - API keys are self-serve for the demo and the website's own `/api/plan` route is open, so anyone at the event can try it. Production use would add Cognito sign-in and usage plans.
 - Messages that do not describe a baby under 12 months finish with no plan and no nap checks.
+- The guard checks the placement, the crib items and the English text. The note in the parent's language is written from the same checked plan by the same model call, and is shown next to its English copy so staff can compare.
 - The demo compresses the check interval to one minute so a full cycle fits in a live demo.
 - State licensing rules vary. The rule engine uses national guidance (AAP 2022, Caring for Our Children 3.1.4.1 and 3.1.4.2) and is built to take a state's rules as another file.
 
