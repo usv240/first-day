@@ -180,12 +180,47 @@ def run_pipeline(pid, schedule=True):
             if s["status"] == "running":
                 s["status"] = "error"
     doc["timings_ms"] = {"total": store.now_ms() - t0}
+    try:
+        doc["failovers"] = list(agents.FAILOVERS); agents.FAILOVERS.clear()
+    except Exception:
+        doc["failovers"] = []
+    _metrics(doc)
     if doc["status"] == "done":
         doc["record_url"] = f"/api/plan/{pid}/download"
     store.put_plan(doc)
     if doc["status"] == "done":
         _save_record(doc)
     return doc
+
+
+def _metrics(doc):
+    """CloudWatch Embedded Metric Format: one log line becomes real CloudWatch metrics, no extra API calls."""
+    steps = {x["key"]: (x.get("ms") or 0) for x in doc.get("steps", [])}
+    g = doc.get("guard") or {}
+    print(json.dumps({
+        "_aws": {"Timestamp": store.now_ms(), "CloudWatchMetrics": [{
+            "Namespace": "FirstDay", "Dimensions": [["Status"]],
+            "Metrics": [{"Name": n, "Unit": u} for n, u in (
+                ("PlanLatencyMs", "Milliseconds"), ("IntakeMs", "Milliseconds"), ("DebateMs", "Milliseconds"),
+                ("GuardMs", "Milliseconds"), ("GuardAttempts", "Count"), ("ModelFailovers", "Count"),
+                ("HighRiskPlans", "Count"), ("PlansCompleted", "Count"))]}]},
+        "Status": doc.get("status"), "PlanId": doc.get("id"),
+        "PlanLatencyMs": doc["timings_ms"]["total"], "IntakeMs": steps.get("listen", 0),
+        "DebateMs": steps.get("debate", 0), "GuardMs": steps.get("guard", 0),
+        "GuardAttempts": g.get("attempts", 0), "ModelFailovers": len(doc.get("failovers") or []),
+        "HighRiskPlans": 1 if (doc.get("risk") or {}).get("level") == "high" else 0,
+        "PlansCompleted": 1 if doc.get("status") == "done" else 0,
+    }))
+
+
+def _clock_backup(doc):
+    """Backup for EventBridge Scheduler: any check past its time is shown as due even if the callback is late."""
+    changed = False
+    for c in doc.get("checks") or []:
+        if c.get("status") == "scheduled" and c.get("due_at") and c["due_at"] <= _iso():
+            c["status"], c["due_by"] = "due", "clock backup"
+            changed = True
+    return changed
 
 
 def _save_record(doc):
@@ -346,12 +381,20 @@ def handler(event, context):
             return _download(path.split("/")[-2])
         if path == "/api/health":
             return _resp(200, {"ok": True, "model": os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6"),
-                               "region": os.environ.get("AWS_REGION")})
+                               "backup_models": os.environ.get("BACKUP_MODEL_IDS", "global.anthropic.claude-sonnet-4-6,us.anthropic.claude-haiku-4-5-20251001-v1:0").split(","),
+                               "region": os.environ.get("AWS_REGION"),
+                               "services": ["Strands Agents", "Amazon Bedrock", "AWS Lambda", "Amazon DynamoDB",
+                                            "Amazon EventBridge Scheduler", "Amazon S3", "Amazon CloudWatch", "AWS X-Ray", "MCP"],
+                               "observability": {"metrics_namespace": "FirstDay", "logs": "/aws/lambda/first-day", "tracing": "AWS X-Ray active"},
+                               "backups": {"models": "3-model failover chain", "scheduler": "clock backup on read",
+                                           "records": "S3 copy of every finished plan", "table": "DynamoDB point-in-time recovery"}})
         if method == "POST" and path == "/api/plan":
             pid, err = _start_plan(_body(event))
             return err or _resp(202, {"id": pid})
         if method == "GET" and path.startswith("/api/plan/"):
             doc = store.get_plan(path.split("/")[-1])
+            if doc and _clock_backup(doc):
+                store.put_plan(doc)
             return _resp(200, doc) if doc else _resp(404, {"error": "plan not found"})
         if method == "POST" and path.startswith("/api/check/"):
             return _confirm(path.split("/")[-1], _body(event))

@@ -59,6 +59,10 @@ def ensure_table():
         if e.response["Error"]["Code"] != "ResourceInUseException":
             raise
     ddb.get_waiter("table_exists").wait(TableName=NAME)
+    try:  # backup: point-in-time recovery, 35 days of restore points
+        ddb.update_continuous_backups(TableName=NAME, PointInTimeRecoverySpecification={"PointInTimeRecoveryEnabled": True})
+    except ClientError as e:
+        log(f"PITR: {str(e)[:100]}")
     return f"arn:aws:dynamodb:{REGION}:{account}:table/{NAME}"
 
 
@@ -147,6 +151,7 @@ def main():
             {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": fn_arn},
             {"Effect": "Allow", "Action": ["scheduler:CreateSchedule", "scheduler:DeleteSchedule"], "Resource": "*"},
             {"Effect": "Allow", "Action": "iam:PassRole", "Resource": sched_role},
+            {"Effect": "Allow", "Action": ["xray:PutTraceSegments", "xray:PutTelemetryRecords"], "Resource": "*"},
             {"Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{BUCKET}/records/*"},
         ]},
     )
@@ -158,12 +163,14 @@ def main():
     env = {"Variables": {
         "TABLE_NAME": NAME, "FUNCTION_ARN": fn_arn, "SCHEDULER_ROLE_ARN": sched_role,
         "BUCKET": BUCKET, "MODEL_ID": MODEL_ID, "FAST_MODEL_ID": FAST_MODEL_ID, "DEMO_CHECK_MINUTES": "1",
+        "BACKUP_MODEL_IDS": "global.anthropic.claude-sonnet-4-6,us.anthropic.claude-haiku-4-5-20251001-v1:0",
     }}
     try:
         lam.get_function(FunctionName=NAME)
         lam.update_function_code(FunctionName=NAME, **code)
         lam.get_waiter("function_updated_v2").wait(FunctionName=NAME)
-        lam.update_function_configuration(FunctionName=NAME, Environment=env, Timeout=300, MemorySize=1024, Role=fn_role)
+        lam.update_function_configuration(FunctionName=NAME, Environment=env, Timeout=300, MemorySize=1024, Role=fn_role,
+                                          TracingConfig={"Mode": "Active"})
         log("function updated")
     except ClientError as e:
         if e.response["Error"]["Code"] != "ResourceNotFoundException":
@@ -173,6 +180,7 @@ def main():
                 lam.create_function(
                     FunctionName=NAME, Runtime="python3.12", Architectures=["x86_64"], Role=fn_role,
                     Handler="handler.handler", Code=code, Timeout=300, MemorySize=1024, Environment=env,
+                    TracingConfig={"Mode": "Active"},
                 )
                 break
             except ClientError as ce:

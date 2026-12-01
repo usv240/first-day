@@ -14,8 +14,30 @@ MODEL_ID = os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6")
 FAST_MODEL_ID = os.environ.get("FAST_MODEL_ID", MODEL_ID)
 
 
+BACKUP_MODEL_IDS = [m for m in os.environ.get(
+    "BACKUP_MODEL_IDS", "global.anthropic.claude-sonnet-4-6,us.anthropic.claude-haiku-4-5-20251001-v1:0").split(",") if m]
+
+# Every model call goes through _with_backup: if the primary model is throttled or unavailable, the same agent
+# reruns on the next model in the chain. Each switch is recorded so the UI and logs can show it.
+FAILOVERS = []
+
+
 def _model(mid):
     return BedrockModel(model_id=mid, region_name=REGION, temperature=0.3)
+
+
+def _with_backup(make_and_run, primary):
+    chain = [primary] + [m for m in BACKUP_MODEL_IDS if m != primary]
+    last = None
+    for i, mid in enumerate(chain):
+        try:
+            return make_and_run(mid)
+        except Exception as e:  # throttling, access, timeout: try the next model
+            last = e
+            if i + 1 < len(chain):
+                FAILOVERS.append({"from": mid, "to": chain[i + 1], "reason": type(e).__name__})
+                print(json.dumps({"event": "model_failover", "from": mid, "to": chain[i + 1], "reason": str(e)[:200]}))
+    raise last
 
 
 class InfantFacts(BaseModel):
@@ -87,9 +109,11 @@ def lookup_rule(rule_id: str) -> str:
 
 
 def run_intake(parent_text: str) -> dict:
-    agent = Agent(model=_model(MODEL_ID), system_prompt=INTAKE_PROMPT, callback_handler=None, name="intake")
-    res = agent(f"Parent's message:\n<<<\n{parent_text}\n>>>", structured_output_model=InfantFacts)
-    return res.structured_output.model_dump()
+    def go(mid):
+        agent = Agent(model=_model(mid), system_prompt=INTAKE_PROMPT, callback_handler=None, name="intake")
+        res = agent(f"Parent's message:\n<<<\n{parent_text}\n>>>", structured_output_model=InfantFacts)
+        return res.structured_output.model_dump()
+    return _with_backup(go, MODEL_ID)
 
 
 def _brief(facts: dict, rules: list) -> str:
@@ -100,10 +124,11 @@ def _brief(facts: dict, rules: list) -> str:
 
 def run_debate(facts: dict, rules: list) -> list:
     brief = _brief(facts, rules)
-    adv = Agent(model=_model(FAST_MODEL_ID), system_prompt=ADVOCATE_PROMPT, callback_handler=None, name="family_voice")
-    a1 = str(adv(brief + "\n\nOpen the debate.")).strip()
-    saf = Agent(model=_model(FAST_MODEL_ID), system_prompt=SAFETY_PROMPT, callback_handler=None, name="safety_reviewer")
-    s1 = str(saf(brief + f"\n\nThe Family voice said:\n{a1}\n\nRespond.")).strip()
+    a1 = _with_backup(lambda mid: str(Agent(model=_model(mid), system_prompt=ADVOCATE_PROMPT, callback_handler=None,
+                                             name="family_voice")(brief + "\n\nOpen the debate.")).strip(), FAST_MODEL_ID)
+    s1 = _with_backup(lambda mid: str(Agent(model=_model(mid), system_prompt=SAFETY_PROMPT, callback_handler=None,
+                                             name="safety_reviewer")(brief + f"\n\nThe Family voice said:\n{a1}\n\nRespond.")).strip(),
+                      FAST_MODEL_ID)
     return [
         {"speaker": "advocate", "name": "Family voice", "text": a1},
         {"speaker": "safety", "name": "Safety reviewer", "text": s1},
@@ -111,11 +136,12 @@ def run_debate(facts: dict, rules: list) -> list:
 
 
 def run_moderator(facts: dict, rules: list, debate: list, problems: Optional[list] = None) -> dict:
-    agent = Agent(model=_model(MODEL_ID), system_prompt=MODERATOR_PROMPT, tools=[lookup_rule],
-                  callback_handler=None, name="moderator")
     transcript = "\n".join(f"{d['name']}: {d['text']}" for d in debate)
     prompt = _brief(facts, rules) + f"\n\nDebate:\n{transcript}\n\nWrite the plan."
     if problems:
         prompt += "\n\nYour previous plan was rejected by the code guard for these problems. Fix all of them:\n- " + "\n- ".join(problems)
-    res = agent(prompt, structured_output_model=Conclusion)
-    return res.structured_output.model_dump()
+    def go(mid):
+        agent = Agent(model=_model(mid), system_prompt=MODERATOR_PROMPT, tools=[lookup_rule],
+                      callback_handler=None, name="moderator")
+        return agent(prompt, structured_output_model=Conclusion).structured_output.model_dump()
+    return _with_backup(go, MODEL_ID)

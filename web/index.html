@@ -14,7 +14,7 @@
   --accent:#28604f; --accent-ink:#ffffff; --accent-soft:#dcece5;
   --warn:#8a4f0c; --warn-bg:#f8e7cd; --danger:#9c3127; --danger-bg:#f6dfdb; --ok:#1f5c49; --ok-bg:#d9ede4;
   --night:#1b2230; --shadow:0 1px 2px rgba(27,34,48,.06),0 8px 24px -12px rgba(27,34,48,.18);
-  --radius:14px; --ease:cubic-bezier(.2,.8,.2,1);
+  --radius:14px; --ease:cubic-bezier(.23,1,.32,1);
   --serif:"Fraunces",Georgia,serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   color-scheme:light;
 }
@@ -40,7 +40,7 @@ img,svg{max-width:100%}
 .skip:focus{left:8px}
 
 /* header */
-header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;height:60px}
 .brand{display:flex;align-items:center;gap:10px;font:600 19px/1 var(--serif);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
 .brand-mark{width:22px;height:22px}
@@ -54,11 +54,12 @@ nav.links + .theme-btn{margin-left:8px}
 
 /* type */
 h1,h2,h3{font-family:var(--serif);font-weight:560;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(38px,6.2vw,68px);font-weight:560}
+h1{font-size:clamp(40px,6vw,72px);font-weight:560;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+h2{text-wrap:balance}
 h2{font-size:clamp(28px,3.6vw,40px)}
 h3{font-size:20px;letter-spacing:-.01em;line-height:1.25}
 .lede{font-size:clamp(17px,1.6vw,19.5px);color:var(--muted);max-width:60ch}
-.kicker{font:600 12.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.kicker{font:600 15px/1.3 var(--sans);color:var(--accent);display:flex;align-items:center;gap:8px;margin:0}
 section{padding:88px 0;border-top:1px solid var(--line)}
 section.hero{border-top:0;padding:72px 0 64px}
 .sec-head{display:grid;gap:14px;margin-bottom:36px;max-width:720px}
@@ -69,19 +70,18 @@ section.hero{border-top:0;padding:72px 0 64px}
 /* hero */
 .hero-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:56px;align-items:center}
 @media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:40px}}
-.tagline{font:italic 400 clamp(19px,2vw,23px)/1.35 var(--serif);color:var(--ink);margin:22px 0 0;padding-left:16px;border-left:3px solid var(--accent)}
+.tagline{font:italic 400 clamp(19px,2vw,23px)/1.35 var(--serif);color:var(--ink);margin:22px 0 0;color:var(--accent)}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:12px 18px;font:600 15.5px var(--sans);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:transform .16s var(--ease),background-color .16s,box-shadow .16s;min-height:44px}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
-.btn-primary:hover{filter:brightness(1.06)}
 .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn-ghost:hover{background:var(--surface-2)}
 .btn[disabled]{opacity:.55;cursor:progress}
 
 /* day-one clock card */
 .clock-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
-.clock-card .day{font:600 13px var(--sans);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.clock-card .day{font:600 15px var(--sans);color:var(--ink)}
 .timeline{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0}
 .timeline li{display:grid;grid-template-columns:62px 18px 1fr;gap:12px;align-items:start;padding:10px 0}
 .timeline .t{font:500 13px var(--mono);color:var(--muted);padding-top:2px}
@@ -103,11 +103,11 @@ section.hero{border-top:0;padding:72px 0 64px}
 /* how steps */
 .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:s}
 .steps li{position:relative;padding:22px 18px 0 0;border-top:2px solid var(--line)}
-.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font:500 13px var(--mono);color:var(--accent);display:block;margin-bottom:10px}
+
 .steps li.code{border-top-color:var(--accent)}
 .steps h3{font-size:18px;display:flex;align-items:flex-start;gap:6px}
 .steps p{color:var(--muted);font-size:14.5px;margin:8px 0 0}
-.who{display:inline-block;margin-top:10px;font:600 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.who{display:inline-block;margin-top:10px;font:600 13px var(--sans);padding:4px 9px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
 .who.code{background:var(--accent-soft);color:var(--accent)}
 @media (max-width:960px){.steps{grid-template-columns:1fr 1fr;row-gap:28px}}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
@@ -157,14 +157,14 @@ input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);co
 .read{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:620px){.read{grid-template-columns:1fr}}
 .quote{background:var(--surface-2);border-radius:12px;padding:14px 16px;font-size:15px}
-.quote .tag{display:block;font:600 11.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.quote .tag{display:block;font:600 13px var(--sans);color:var(--muted);margin-bottom:6px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
 .fact{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .fact span{display:block;font-size:12px;color:var(--muted)}
 .fact b{font-weight:600;font-size:15px}
 .tbl-wrap{overflow-x:auto;margin:0 -4px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
-th{text-align:left;font:600 12px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+th{text-align:left;font:600 13px var(--sans);color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
 td{padding:11px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
 .pill{display:inline-block;font:600 12px var(--sans);padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -179,13 +179,18 @@ tr:last-child td{border-bottom:0}
 @media (max-width:620px){.debate{grid-template-columns:1fr}}
 .turn{border-radius:12px;padding:14px 16px;font-size:14.5px;border:1px solid var(--line)}
 .turn.new{animation:rise .35s var(--ease) both}
-.turn .who-t{font:600 12.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;display:block}
+.turn .who-t{font:600 15px var(--sans);margin-bottom:6px;display:block}
 .turn.advocate{background:var(--surface-2)}
 .turn.advocate .who-t{color:var(--warn)}
 .turn.safety .who-t{color:var(--accent)}
 .turn.moderator{grid-column:1/-1;background:var(--accent-soft);border-color:transparent}
 .turn.moderator .who-t{color:var(--accent)}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.turn,.quote{line-height:1.6}
+.turn.moderator{display:grid;grid-template-columns:minmax(0,72ch);font-size:15.5px}
+.pipe .st{transition:background-color .2s var(--ease),transform .2s var(--ease)}
+::selection{background:var(--accent-soft);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.btn-primary:hover{filter:brightness(1.06)}}
 .guard{display:flex;gap:10px;align-items:center;font-size:14.5px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .plan-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 @media (max-width:620px){.plan-notes{grid-template-columns:1fr}}
@@ -281,9 +286,8 @@ body.care #site{display:none}
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="kicker">Infant safe sleep in child care <button class="info" data-title="What is First Day?" data-info="A small AI agent system for child-care providers. A parent describes how their baby sleeps at home, in any language. First Day turns that into a safe-sleep plan for the first week in care and schedules extra nap checks.">i</button></p>
-      <h1 style="margin-top:18px">A baby's first week in child care deserves a plan before the first nap.</h1>
-      <p class="lede" style="margin-top:20px">First Day reads what a parent says about their baby's sleep, in any language, applies published safe-sleep rules in code, and schedules extra nap checks that a caregiver confirms from their phone.</p>
+      <h1>Safe sleep from the very first nap.</h1>
+      <p class="lede" style="margin-top:22px">First Day turns a parent's words about their baby, in any language, into a first-week safe-sleep plan for child care, then schedules the extra nap checks a caregiver confirms by phone. <button class="info" data-title="What is First Day?" data-info="A small AI agent system for child-care providers. A parent describes how their baby sleeps at home, in any language. First Day turns that into a safe-sleep plan for the first week in care and schedules extra nap checks.">i</button></p>
       <p class="tagline">Two agents argue. The safe-sleep rules decide.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#try">Try it with your own words</a>
@@ -307,9 +311,8 @@ body.care #site{display:none}
 <section id="why">
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">Why it matters</p>
       <h2>The riskiest nap can be the very first one.</h2>
-      <p class="lede">A landmark study of infant deaths in US child care found the risk concentrated in the first days, and highest for babies placed on their backs who were used to sleeping another way at home.</p>
+      <p class="lede">A landmark study of infant deaths in US child care found the risk concentrated in the first days, and highest for babies put to sleep on their tummy when they were not used to it.</p>
     </div>
     <div class="stats">
       <div class="stat"><div class="num">1 in 5</div><p>sudden infant deaths in the study happened while the baby was in child care.</p></div>
@@ -323,7 +326,6 @@ body.care #site{display:none}
 <section id="how">
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">How it works</p>
       <h2>Models listen and explain. Code makes every safety decision.</h2>
       <p class="lede">Five steps, start to finish, every time a family enrolls.</p>
     </div>
@@ -340,7 +342,6 @@ body.care #site{display:none}
 <section id="try">
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">Try it live</p>
       <h2>Bring your own words.</h2>
       <p class="lede">Write about a baby the way a parent would, in any language, or start from a sample. The whole pipeline runs on AWS while you watch.</p>
     </div>
@@ -378,7 +379,6 @@ body.care #site{display:none}
 <section id="stack">
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">Behind the scenes</p>
       <h2>Everything that runs when you press the button.</h2>
       <p class="lede">One AWS Lambda function serves this page and the API. The heavy work runs in the background and saves after every step, which is how you can watch it live.</p>
     </div>
@@ -428,7 +428,6 @@ body.care #site{display:none}
 <section id="developers">
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">Developers</p>
       <h2>Use First Day as a service.</h2>
       <p class="lede">Child-care management software can send a parent's words and get back the same typed plan this page shows. Request a key and call the API.</p>
     </div>
@@ -475,7 +474,7 @@ body.care #site{display:none}
 
 <section id="faq">
   <div class="wrap">
-    <div class="sec-head"><p class="kicker">Questions</p><h2>Plain answers.</h2></div>
+    <div class="sec-head"><h2>Questions, answered plainly.</h2></div>
     <details><summary>Is this medical advice?</summary><p>No. First Day applies published safe-sleep guidance for child care and helps caregivers plan supervision and keep a record. A baby's own health care provider is the right person for medical questions.</p></details>
     <details><summary>Why two agents that argue?</summary><p>A good first-week plan has to keep the baby safe and keep the family on board. The Family voice agent makes sure the parent's routine and worries are heard; the Safety reviewer holds the line on the rules. The moderator turns that into a plan and a kind note to the parent. The rules themselves are never up for debate: code decides them first.</p></details>
     <details><summary>What if the agent gets something wrong?</summary><p>The intake agent quotes the exact sentence it relied on, next to an English translation, so a person can check it. The safety rules run in code, and a code guard checks the final plan before anyone sees it.</p></details>
@@ -486,7 +485,7 @@ body.care #site{display:none}
 
 <section id="refs">
   <div class="wrap">
-    <div class="sec-head"><p class="kicker">References</p><h2>Where the rules come from.</h2></div>
+    <div class="sec-head"><h2>Where the rules come from.</h2></div>
     <ol class="refs">
       <li><span>Moon RY, Carlin RF, Hand I, et al. Sleep-Related Infant Deaths: Updated 2022 Recommendations for Reducing Infant Deaths in the Sleep Environment. American Academy of Pediatrics. <a href="https://doi.org/10.1542/peds.2022-057990" target="_blank" rel="noopener">doi 10.1542/peds.2022-057990</a></span></li>
       <li><span>Caring for Our Children, Standard 3.1.4.1: Safe Sleep Practices and SIDS/SUID/Suffocation Risk Reduction. <a href="https://nrckids.org/CFOC/Database/3.1.4.1" target="_blank" rel="noopener">nrckids.org</a></span></li>
