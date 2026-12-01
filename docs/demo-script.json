@@ -1,0 +1,75 @@
+{
+  "voice": "Matthew",
+  "scenes": [
+    {
+      "id": "hook",
+      "narration": "In one study of sudden infant deaths in child care, a third happened in the baby's first week there. Half of those, on day one.",
+      "action": "home"
+    },
+    {
+      "id": "gap",
+      "narration": "The highest risk was a baby put on her tummy when not used to it. The safe answer is her back, at care and home.",
+      "action": "scroll:#why"
+    },
+    {
+      "id": "what",
+      "narration": "First Day turns a parent's words, in her own language, into a safe-sleep plan for her baby's first week in care. Agents argue. Code decides.",
+      "action": "scroll:#how"
+    },
+    {
+      "id": "start",
+      "narration": "A mother writes in Spanish. Her baby Sofia sleeps on her tummy at home.",
+      "action": "preset:spanish-tummy"
+    },
+    {
+      "id": "pipeline",
+      "narration": "Live on AWS, a Strands agent on Bedrock reads her words. Plain Python applies the rules. Agents plan the week, and a code guard checks it.",
+      "action": "scroll:#try"
+    },
+    {
+      "id": "facts",
+      "narration": "It quotes her Spanish sentence with a translation, so staff can check.",
+      "action": "result:facts"
+    },
+    {
+      "id": "rules",
+      "narration": "Each rule cites its source. Back to sleep. Bare crib. No swaddle.",
+      "action": "result:rules"
+    },
+    {
+      "id": "debate",
+      "narration": "A family voice and a safety reviewer debate how to help. Neither can change the rules.",
+      "action": "result:debate"
+    },
+    {
+      "id": "plan",
+      "narration": "The guard passed. Staff get a clear plan, and the mother a warm note in Spanish about back sleep, here and at home.",
+      "action": "result:plan"
+    },
+    {
+      "id": "care",
+      "narration": "EventBridge Scheduler books the nap checks. The caregiver taps to confirm. On her back, face clear.",
+      "action": "care"
+    },
+    {
+      "id": "missed",
+      "narration": "If nobody answers, Step Functions marks the check missed and writes the next action.",
+      "action": "missed"
+    },
+    {
+      "id": "serverless",
+      "narration": "It all runs on one Lambda function. DynamoDB keeps records, X-Ray traces each step, and backup Bedrock models keep it answering.",
+      "action": "scroll:#reliability"
+    },
+    {
+      "id": "reuse",
+      "narration": "A child care app sends a parent's message with an API key and gets a plan. Agents can use it as an MCP tool.",
+      "action": "scroll:#developers"
+    },
+    {
+      "id": "close",
+      "narration": "Every first day is a handover. Now babies like Sofia sleep on their backs from day one, and families know why.",
+      "action": "home"
+    }
+  ]
+}
