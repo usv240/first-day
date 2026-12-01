@@ -21,6 +21,19 @@ Built in 60 minutes at the AWS re:Invent 2026 Builder Loft, Agent Dash (Day 1).
 
 The riskiest moment is the gap between how a baby sleeps at home and how it sleeps in care. That gap is usually described by a parent at drop-off, in a hurry, sometimes in a language the caregiver does not speak. First Day reads that description and makes the gap visible before the first nap.
 
+## Where it fits next to existing tools
+
+Sleep-check timers, digital nap logs and paper sleep charts record what happens during a nap. First Day works one step earlier, at enrollment, and then keeps watch through the first week. It adds to the log a room already keeps.
+
+| What the room needs | Sleep-check timers and nap logs | First Day |
+| --- | --- | --- |
+| Know the baby's home routine before the first nap | Entered by staff, if asked | Read from the parent's own words, with the sentence quoted |
+| Families who speak another language | Staff language | Any language in, and a note back in the parent's language |
+| Spot the home and care mismatch research flags as highest risk | Up to staff judgment | Flagged by code, with the source linked |
+| Extra checks in the first week | A fixed timer | Booked per baby by EventBridge Scheduler, more for a higher-risk week |
+| A check nobody answered | Seen when someone looks | Step Functions marks it missed after two minutes and writes the next action |
+| Fit into other software | Inside one app | REST API with keys, and an MCP tool any agent can call |
+
 ## How it works
 
 ```mermaid

@@ -171,7 +171,7 @@ tr:last-child td{border-bottom:0}
 .pill.required{background:var(--accent-soft);color:var(--accent)}
 .pill.flag,.pill.due{background:var(--warn-bg);color:var(--warn)}
 .pill.ok,.pill.done{background:var(--ok-bg);color:var(--ok)}
-.pill.escalated,.pill.high,.pill.error{background:var(--danger-bg);color:var(--danger)}
+.pill.escalated,.pill.missed,.pill.high,.pill.error{background:var(--danger-bg);color:var(--danger)}
 .pill.scheduled,.pill.standard{background:var(--surface-2);color:var(--muted)}
 .badge-code{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:7px}
 .risk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14.5px}
@@ -241,6 +241,28 @@ details p{color:var(--muted);margin:10px 0 0;max-width:70ch}
 .refs li{counter-increment:r;display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:15px}
 .refs li::before{content:counter(r);font:500 13px var(--mono);color:var(--accent);padding-top:2px}
 footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--muted);font-size:14.5px}
+.builtwith{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;width:100%}
+.bw-lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.bw{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink);background:var(--surface)}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 4px}
+@media (max-width:560px){.presets{grid-template-columns:1fr}}
+.preset{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.preset b{font-size:14px;line-height:1.3}
+.preset .pv{font-size:13px;color:var(--muted);line-height:1.45}
+.preset .ptext{font-size:13.5px;background:var(--surface);border-radius:8px;padding:8px 10px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.preset .pa{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.preset .pa button,.preset .pa a{font:500 13px var(--sans);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.preset .pa button:first-child{background:var(--accent);color:#fff;border-color:transparent}
+.rel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.rel-grid{grid-template-columns:1fr}}
+.rel-grid ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55}
+.rel-live{font-size:13.5px;color:var(--muted);margin-top:14px;overflow-wrap:anywhere}
+.pg-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.pg-steps{grid-template-columns:1fr}}
+.pg-out{max-height:280px;overflow:auto;margin-top:10px}
+.pg-status{font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}
+details.pg-json summary{cursor:pointer;font-size:14px;margin-top:10px}
+.dl-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 
 /* care page */
@@ -276,7 +298,7 @@ body.care #site{display:none}
       First Day
     </a>
     <nav class="links" aria-label="Sections">
-      <a href="#why">Why</a><a href="#how">How it works</a><a href="#try">Try it</a><a href="#stack">Behind the scenes</a><a href="#developers">Developers</a><a href="#faq">FAQ</a>
+      <a href="#why">Why</a><a href="#how">How it works</a><a href="#compare">Compare</a><a href="#try">Try it</a><a href="#stack">Behind the scenes</a><a href="#developers">Developers</a><a href="#reliability">Reliability</a><a href="#faq">FAQ</a>
     </nav>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch color theme"><span id="themeLbl">Theme</span></button>
   </div>
@@ -339,6 +361,29 @@ body.care #site{display:none}
   </div>
 </section>
 
+<section id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Where First Day fits next to the tools rooms already use.</h2>
+      <p class="lede">Sleep-check timers, digital nap logs and paper sleep charts record what happens during a nap. First Day works one step earlier, at enrollment, and then keeps watch through the first week. It adds to the log a room already keeps. <button class="info" type="button" aria-label="More info: How First Day compares" data-title="How First Day compares" data-info="Nap logs and timers are good at recording checks. First Day adds the part before the first nap: reading what the parent said, comparing home and care routines against published rules, and telling the family in their own language. Its API and MCP tool let an existing log or child care app call it.">i</button></p>
+    </div>
+    <div class="panel tbl-wrap">
+      <table>
+        <thead><tr><th scope="col">What the room needs</th><th scope="col">Sleep-check timers and nap logs</th><th scope="col">First Day</th></tr></thead>
+        <tbody>
+          <tr><td>Know the baby's home routine before the first nap</td><td>Entered by staff, if asked</td><td>Read from the parent's own words, with the sentence quoted</td></tr>
+          <tr><td>Families who speak another language</td><td>Staff language</td><td>Any language in, and a note back in the parent's language</td></tr>
+          <tr><td>Spot the home and care mismatch research flags as highest risk</td><td>Up to staff judgment</td><td>Flagged by code, with the source linked</td></tr>
+          <tr><td>Explain the plan to the family</td><td>Printed handout</td><td>Two agents argue it through; the moderator writes a warm, specific note</td></tr>
+          <tr><td>Extra checks in the first week</td><td>A fixed timer</td><td>Booked per baby by EventBridge Scheduler, more for a higher-risk week</td></tr>
+          <tr><td>A check nobody answered</td><td>Seen when someone looks</td><td>Step Functions marks it missed after two minutes and writes the next action</td></tr>
+          <tr><td>Fit into other software</td><td>Inside one app</td><td>REST API with keys, and an MCP tool any agent can call</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 <section id="try">
   <div class="wrap">
     <div class="sec-head">
@@ -349,11 +394,8 @@ body.care #site{display:none}
       <form class="panel" id="planForm" novalidate>
         <label class="lbl" for="parentText">What the parent says <button class="info" type="button" data-title="What to write" data-info="Age, how the baby sleeps at home (back, side or tummy), swaddling, blankets, swings or car seats, and any doctor's note. Leave things out too: the agent marks what it could not find as unknown.">i</button></label>
         <textarea id="parentText" maxlength="4000" placeholder="For example: Our daughter is 3 months old. At home she naps on her tummy on my chest..." required></textarea>
-        <div class="chips" role="group" aria-label="Sample parents">
-          <button type="button" class="chip" data-sample="es">Spanish, tummy sleeper</button>
-          <button type="button" class="chip" data-sample="en">English, naps in a swing</button>
-          <button type="button" class="chip" data-sample="hi">Hindi, side sleeper</button>
-        </div>
+        <p class="lbl" style="margin-top:14px">Demo presets <button class="info" type="button" data-title="Demo presets" data-info="Four realistic parent messages in Spanish, English and Hindi. Use one to fill the box, view the full text, or download it as JSON to run through the API yourself. Your own words work the same way.">i</button></p>
+        <div class="presets" id="presets" role="list" aria-label="Demo presets"></div>
         <label class="lbl" for="cgName" style="margin-top:14px">Caregiver name, optional <button class="info" type="button" data-title="Caregiver name" data-info="Shown on the phone check page so the record says who confirmed each nap check.">i</button></label>
         <input type="text" id="cgName" maxlength="60" placeholder="Ms. Rivera" autocomplete="off">
         <div class="form-foot">
@@ -420,7 +462,12 @@ body.care #site{display:none}
       <div><h3>AWS Lambda and Function URL <button class="info" data-title="Why one Lambda" data-info="One function serves this page, the API and the background worker. It calls itself asynchronously so the page answers instantly while the agents work. No servers to manage.">i</button></h3><p>Site, API and background worker in one function, with async self-invoke.</p></div>
       <div><h3>Amazon DynamoDB <button class="info" data-title="Why DynamoDB" data-info="Each plan is saved after every pipeline step, so the page can show progress live and the record stays for the caregiver and the family. API keys live here too.">i</button></h3><p>Plans saved after every step, plus developer API keys.</p></div>
       <div><h3>Amazon EventBridge Scheduler <button class="info" data-title="Why EventBridge Scheduler" data-info="Each nap check is a real one-time schedule. When it comes due, Scheduler calls the Lambda back and the check turns due on the caregiver's phone. The schedule deletes itself after it runs.">i</button></h3><p>One-time nap-check schedules that call back into Lambda when due.</p></div>
+      <div><h3>AWS Step Functions <button class="info" data-title="Why Step Functions" data-info="Each nap check also starts a small Step Functions workflow that waits until two minutes after the check is due. If nobody has confirmed it by then, the check is marked missed and the room gets a written action. A check nobody answers is exactly the moment that matters.">i</button></h3><p>Watches every nap check and escalates one nobody confirmed within two minutes.</p></div>
       <div><h3>Rule engine and guard <button class="info" data-title="Why code decides" data-info="Safety decisions are plain Python you can read and test. The guard checks the moderator's plan: back to sleep unless there is a doctor's note, only allowed items in the crib. If a check fails, the moderator gets one retry, then code writes the plan from the rule text.">i</button></h3><p>Plain Python decides every safety rule and checks the final plan.</p></div>
+      <div><h3>Amazon S3 <button class="info" data-title="Why S3" data-info="Every finished plan is also written to S3 as a permanent JSON record. The download button gives you a short-lived link to that copy.">i</button></h3><p>A permanent, downloadable record of every finished plan.</p></div>
+      <div><h3>Amazon CloudWatch and AWS X-Ray <button class="info" data-title="Why CloudWatch and X-Ray" data-info="Each plan writes metrics (latency, guard attempts, model failovers, high-risk plans) to CloudWatch from a single log line, and X-Ray traces every request through Lambda, Bedrock and DynamoDB.">i</button></h3><p>Metrics for every plan and a trace for every request.</p></div>
+      <div><h3>MCP server <button class="info" data-title="Why MCP" data-info="The same pipeline is exposed as Model Context Protocol tools at /mcp, so Claude Code, Kiro, Amazon Q or another Strands agent can ask First Day for a plan directly.">i</button></h3><p>Any agent can call first_day_plan and first_day_rules.</p></div>
+      <div><h3>Model failover <button class="info" data-title="Why a backup chain" data-info="If the main model is busy or unavailable, the same agent reruns on Claude Sonnet 4.6 global routing, then Claude Haiku 4.5. The plan keeps going and the page says which model took over.">i</button></h3><p>Three Bedrock models in a chain, so a busy model never stops a plan.</p></div>
     </div>
   </div>
 </section>
@@ -444,7 +491,7 @@ body.care #site{display:none}
         <p class="alert" id="keyErr" hidden style="margin-top:12px"></p>
         <p class="panel-title" style="margin-top:22px">Planned next</p>
         <ul class="roadmap">
-          <li>MCP tool <span class="mono">first_day_plan</span>, coming in the repo, so any agent can request a plan.</li>
+          <li>Live now: MCP tools <span class="mono">first_day_plan</span> and <span class="mono">first_day_rules</span> at <span class="mono">/mcp</span>. See Try the API live below.</li>
           <li>State-by-state rule packs alongside the national guidance.</li>
           <li>A daily record sent to the family in their language.</li>
         </ul>
@@ -464,11 +511,61 @@ body.care #site{display:none}
   "debate": [ { "speaker": "advocate | safety | moderator", "text": "..." } ],
   "guard":  { "passed": true, "attempts": 1 },
   "plan":   { "placement": "back", "note_to_parent": "...", "caregiver_summary": "..." },
-  "checks": [ { "check_id": "c1", "due_at": "...", "status": "scheduled | due | done | escalated" } ],
+  "checks": [ { "check_id": "c1", "due_at": "...", "status": "scheduled | due | done | escalated | missed" } ],
   "care_url": "/care/a1b2c3d4"
 }</pre></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="playground">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Try the API live. <button class="info" data-title="API playground" data-info="These three buttons make the same calls another app would make: get a key, send a parent's words to POST /v1/plan, then read the result from GET /v1/plan/{id}. Everything shown is the real response.">i</button></h2>
+      <p class="lede">Three steps, real calls, real responses. It uses the text in the Try it box, or the Spanish preset if the box is empty.</p>
+    </div>
+    <div class="pg-steps">
+      <div class="panel">
+        <p class="panel-title">1. Get a key <button class="info" data-title="Step 1" data-info="Creates an API key stored in DynamoDB. The next two steps send it in the x-api-key header.">i</button></p>
+        <button class="btn btn-primary" id="pgKey" type="button">Get a key</button>
+        <div class="code-block pg-out" hidden id="pgKeyBox"><pre id="pgKeyVal" class="mono"></pre></div>
+      </div>
+      <div class="panel">
+        <p class="panel-title">2. Send POST /v1/plan <button class="info" data-title="Step 2" data-info="Sends the parent's words with your key. The answer comes back at once with an id; the agents keep working in the background.">i</button></p>
+        <button class="btn" id="pgRun" type="button" disabled>Run POST /v1/plan</button>
+        <div class="code-block pg-out" hidden id="pgRunBox"><pre id="pgRunOut" class="mono"></pre></div>
+      </div>
+      <div class="panel">
+        <p class="panel-title">3. Read GET /v1/plan/{id} <button class="info" data-title="Step 3" data-info="Reads the plan every 2 seconds with your key until the status is done, then shows the full JSON.">i</button></p>
+        <p class="pg-status muted" id="pgStatus">Waiting for step 2.</p>
+        <details class="pg-json"><summary>Full JSON response</summary><div class="code-block pg-out"><pre id="pgPollOut" class="mono">{}</pre></div></details>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <p class="panel-title">Use it from any agent (MCP) <button class="info" data-title="Model Context Protocol" data-info="MCP is a standard way for AI agents to call tools. Paste this into Claude Code, Kiro or any MCP client and the agent can ask First Day for a plan.">i</button></p>
+      <div class="code-block"><pre id="mcpCfg" class="mono"></pre><button class="copy" type="button" data-copy="mcpCfg">Copy</button></div>
+      <p class="small" style="margin:10px 0">Tools: <span class="mono">first_day_plan</span> (the full pipeline, about 25 seconds) and <span class="mono">first_day_rules</span> (the rule text with sources, instant).</p>
+      <div class="dl-row"><button class="btn" id="mcpList" type="button">List tools live</button><span class="small" id="mcpOut"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="reliability">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Built to stay up. <button class="info" data-title="Reliability" data-info="How First Day keeps working when a part is slow or busy, how you can see what it is doing, and how it grows with use.">i</button></h2>
+      <p class="lede">Every part has a backup, every step is measured, and every service scales on its own.</p>
+    </div>
+    <div class="rel-grid">
+      <div class="panel"><p class="panel-title">Backups <button class="info" data-title="Backups" data-info="If one piece is busy, another takes over: a second and third model, a clock check for late schedules, a copy of each plan in S3, and 35 days of restore points for the database.">i</button></p>
+        <ul><li>Three-model Bedrock chain: Claude Sonnet 4.6 (US), Sonnet 4.6 (global), Haiku 4.5</li><li>Clock backup marks a nap check due if a schedule callback is late</li><li>Step Functions marks a check missed and escalates it if nobody confirms within two minutes</li><li>S3 copy of every finished plan</li><li>DynamoDB point-in-time recovery</li></ul></div>
+      <div class="panel"><p class="panel-title">Observability <button class="info" data-title="Observability" data-info="You can see how each plan went: on this page every step shows its time, and in AWS each plan sends metrics to CloudWatch and a trace to X-Ray.">i</button></p>
+        <ul><li>CloudWatch metrics, namespace FirstDay: plan latency, guard attempts, model failovers, high-risk plans</li><li>AWS X-Ray tracing on every request</li><li>Structured logs for each step</li><li>Every step timed on screen</li></ul></div>
+      <div class="panel"><p class="panel-title">Scale <button class="info" data-title="Scale" data-info="Nothing runs when nobody is using it, and each part grows on its own when many people are. Anyone can deploy their own copy with one command.">i</button></p>
+        <ul><li>Lambda runs one copy per request, in parallel</li><li>DynamoDB on-demand capacity</li><li>EventBridge Scheduler handles millions of one-time schedules</li><li>One-command deploy: <span class="mono">python infra/deploy.py</span></li></ul></div>
+    </div>
+    <p class="rel-live" id="relLive">Checking the live service...</p>
   </div>
 </section>
 
@@ -502,6 +599,7 @@ body.care #site{display:none}
   <div class="wrap">
     <span>Built at the AWS re:Invent 2026 Builder Loft, Agent Dash.</span>
     <a href="https://github.com/usv240/first-day" target="_blank" rel="noopener">github.com/usv240/first-day</a>
+    <div class="builtwith" aria-label="Built with"><span class="bw-lbl">Built with</span><span class="bw">Strands Agents</span><span class="bw">Amazon Bedrock</span><span class="bw">AWS Lambda</span><span class="bw">Amazon DynamoDB</span><span class="bw">Amazon EventBridge Scheduler</span><span class="bw">AWS Step Functions</span><span class="bw">Amazon S3</span><span class="bw">Amazon CloudWatch</span><span class="bw">AWS X-Ray</span><span class="bw">MCP</span></div>
   </div>
 </footer>
 </div>
@@ -513,6 +611,7 @@ body.care #site{display:none}
       <button class="theme-btn" id="themeBtn2" type="button" aria-label="Switch color theme">Theme</button>
     </div>
     <div id="careBody"><div class="skel" style="width:40%"></div><div class="skel" style="width:70%"></div><div class="skel"></div></div>
+    <div class="builtwith" aria-label="Built with"><span class="bw-lbl">Built with</span><span class="bw">Strands Agents</span><span class="bw">Amazon Bedrock</span><span class="bw">AWS Lambda</span><span class="bw">Amazon DynamoDB</span><span class="bw">Amazon EventBridge Scheduler</span><span class="bw">AWS Step Functions</span><span class="bw">Amazon S3</span><span class="bw">Amazon CloudWatch</span><span class="bw">AWS X-Ray</span><span class="bw">MCP</span></div>
   </div>
 </div>
 
@@ -545,8 +644,13 @@ function openPop(btn){
   pop.style.left = left + "px"; pop.style.top = (r.bottom + window.scrollY + 10) + "px";
   requestAnimationFrame(function(){ pop.classList.add("open"); });
 }
-function initInfo(root){ $$(".info", root).forEach(function(b){ if (b._i) return; b._i = 1; b.type = "button"; b.setAttribute("aria-expanded", "false"); if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", "More about " + (b.dataset.title || "this")); }); }
-document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".info"); if (b) { e.preventDefault(); openPop(b); return; } if (!pop.contains(e.target)) closePop(); });
+function initInfo(root){ $$(".info", root).forEach(function(b){ if (b._i) return; b._i = 1; b.type = "button"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "More info: " + (b.dataset.title || "this")); }); }
+document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".info"); if (b) { e.preventDefault(); if (popBtn === b && b._hov) { b._hov = false; return; } openPop(b); return; } if (!pop.contains(e.target)) closePop(); });
+var HOVER = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches, hovT = null;
+if (HOVER) {
+  document.addEventListener("mouseover", function(e){ var b = e.target.closest && e.target.closest(".info"); if (b) { clearTimeout(hovT); if (popBtn !== b) hovT = setTimeout(function(){ if (popBtn !== b) { openPop(b); b._hov = true; } }, 180); return; } if (pop.contains(e.target)) clearTimeout(hovT); });
+  document.addEventListener("mouseout", function(e){ var b = e.target.closest && e.target.closest(".info"); var to = e.relatedTarget; if ((b || pop.contains(e.target)) && !(to && (pop.contains(to) || (popBtn && popBtn.contains(to))))) { clearTimeout(hovT); hovT = setTimeout(function(){ if (popBtn && popBtn._hov) { popBtn._hov = false; closePop(); } }, 260); } });
+}
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && popBtn) { var b = popBtn; closePop(); b.focus(); } });
 window.addEventListener("resize", closePop);
 initInfo(document);
@@ -604,6 +708,19 @@ var ta = $("#parentText"), cnt = $("#count");
 function upd(){ cnt.textContent = ta.value.length + " / 4000"; }
 ta.addEventListener("input", upd);
 $$(".chip").forEach(function(c){ c.addEventListener("click", function(){ ta.value = SAMPLES[c.dataset.sample]; upd(); ta.focus(); }); });
+var PRESETS = [
+  {key:"spanish-tummy", title:"Spanish, tummy sleeper, swaddled", language:"Spanish", what_to_expect:"Higher-risk first week, 3 nap checks, note to the parent in Spanish.", parent_text:SAMPLES.es},
+  {key:"english-swing", title:"English, naps in a swing", language:"English", what_to_expect:"Standard first week, a flag to move the baby from a swing to a flat crib.", parent_text:SAMPLES.en},
+  {key:"hindi-side", title:"Hindi, side sleeper", language:"Hindi", what_to_expect:"Higher-risk first week, note to the parent in Hindi.", parent_text:SAMPLES.hi}];
+function renderPresets(list){
+  var box = $("#presets"); if (!box) return;
+  box.innerHTML = list.map(function(p, i){ return '<div class="preset" role="listitem"><b>' + esc(p.title) + '</b><span class="pv">' + esc(p.language) + '. ' + esc(p.what_to_expect) + '</span><p class="ptext" id="pt' + i + '" hidden>' + esc(p.parent_text) + '</p><div class="pa"><button type="button" data-use="' + i + '">Use this</button><button type="button" data-view="' + i + '" aria-expanded="false" aria-controls="pt' + i + '">View</button>' + (MOCK ? '' : '<a href="/presets/' + esc(p.key) + '.json" download>Download</a>') + '</div></div>'; }).join("");
+  box.onclick = function(e){ var u = e.target.closest("[data-use]"), v = e.target.closest("[data-view]");
+    if (u) { ta.value = list[+u.dataset.use].parent_text; upd(); ta.focus(); toast("Preset loaded. Press Build the first-week plan."); }
+    if (v) { var t = $("#pt" + v.dataset.view), open = t.hidden; t.hidden = !open; v.setAttribute("aria-expanded", String(open)); v.textContent = open ? "Hide" : "View"; } };
+}
+renderPresets(PRESETS);
+if (!MOCK) api("/api/presets").then(function(r){ if (r && r.presets && r.presets.length) { PRESETS = r.presets; renderPresets(PRESETS); } }).catch(function(){});
 
 var pollT = null, current = null, pollUntil = 0;
 $("#planForm").addEventListener("submit", function(e){
@@ -638,7 +755,7 @@ function renderPlan(d){
   var h = '<div class="result">';
   h += '<div class="panel"><p class="panel-title">Pipeline <button class="info" data-title="Live pipeline" data-info="Each row is one step running on AWS. The plan is saved after every step, and this page reads it back every second.">i</button><span class="muted small" style="margin-left:auto">' + (d.status === "done" ? "Finished" + (d.timings_ms && d.timings_ms.total ? " in " + (d.timings_ms.total/1000).toFixed(1) + " s" : "") : esc(d.status)) + '</span></p><ol class="pipe">';
   steps.forEach(function(s){ h += '<li><span class="st ' + esc(s.status) + '" aria-label="' + esc(s.status) + '"></span><span>' + esc(s.label) + '<span class="eng">' + esc(s.engine || "") + '</span></span><span class="ms">' + (s.ms != null ? (s.ms/1000).toFixed(1) + " s" : "") + '</span></li>'; });
-  h += '</ol>' + (d.error ? '<p class="alert" style="margin-top:12px">' + esc(d.error) + '</p>' : '') + '</div>';
+  h += '</ol>' + ((d.failovers && d.failovers.length) ? '<p class="small" style="margin:10px 0 0;color:var(--accent)">Switched to backup model ' + esc(d.failovers[d.failovers.length - 1].to) + ' and kept going.</p>' : '') + (d.error ? '<p class="alert" style="margin-top:12px">' + esc(d.error) + '</p>' : '') + '</div>';
 
   if (d.facts) { var f = d.facts;
     h += '<div class="panel"><p class="panel-title">What the model read <button class="info" data-title="Intake agent output" data-info="The model quotes the parent\'s own sentence and translates it, so anyone can check that the facts below came from what the parent actually said.">i</button></p>';
@@ -677,6 +794,7 @@ function renderPlan(d){
     d.checks.forEach(function(c){ h += '<li><span><b>' + esc(c.label) + '</b> <span class="muted small">due ' + esc(fmtTime(c.due_at)) + (c.confirmed_at ? ", confirmed " + esc(fmtTime(c.confirmed_at)) : "") + '</span></span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' + (c.action ? '<span class="act">' + esc(c.action) + '</span>' : '') + '</li>'; });
     h += '</ul><div class="care-link"><div class="qr" id="qr" aria-label="QR code for the caregiver page"></div><div><p style="margin:0 0 8px;font-weight:600">Scan with a phone to confirm checks as the caregiver</p><a class="url" href="' + esc(careUrl) + '" target="_blank" rel="noopener">' + esc(careUrl) + '</a></div></div></div>';
   }
+  if (d.status === "done") h += '<div class="panel dl-row"><a class="btn" href="' + (MOCK ? "#" : "/api/plan/" + esc(d.id) + "/download") + '" download>Download the plan (JSON)</a><button class="info" data-title="Plan record" data-info="A copy of every finished plan is stored in Amazon S3. This downloads it.">i</button></div>';
   h += '</div>';
   lastDebateLen = (d.debate || []).length;
   var res = $("#results"); var hadQR = $("#qr svg") ? $("#qr").innerHTML : null;
@@ -703,6 +821,46 @@ $("#keyBtn").addEventListener("click", function(){
     .catch(function(ex){ err.textContent = "Could not create a key: " + ex.message; err.hidden = false; })
     .then(function(){ b.disabled = false; b.textContent = "Request another key"; });
 });
+
+/* ---------- live API playground ---------- */
+var pgKeyV = null, pgT = null;
+function pj(o){ return JSON.stringify(o, null, 2); }
+$("#pgKey").addEventListener("click", function(){
+  var b = this; b.disabled = true; b.textContent = "Requesting...";
+  api("/api/keys", {method:"POST", body:JSON.stringify({name:"playground"})})
+    .then(function(r){ pgKeyV = r.api_key; $("#pgKeyVal").textContent = pj(r); $("#pgKeyBox").hidden = false; $("#pgRun").disabled = false; $("#pgRun").classList.add("btn-primary"); })
+    .catch(function(ex){ $("#pgKeyVal").textContent = "Could not create a key: " + ex.message; $("#pgKeyBox").hidden = false; })
+    .then(function(){ b.disabled = false; b.textContent = "Get another key"; });
+});
+$("#pgRun").addEventListener("click", function(){
+  if (!pgKeyV) return;
+  var b = this, txt = ta.value.trim().length >= 15 ? ta.value.trim() : SAMPLES.es; b.disabled = true; b.textContent = "Sending...";
+  clearTimeout(pgT);
+  api("/v1/plan", {method:"POST", headers:{"x-api-key":pgKeyV}, body:JSON.stringify({parent_text:txt})})
+    .then(function(r){ $("#pgRunOut").textContent = pj(r); $("#pgRunBox").hidden = false; pgPoll(r.id, Date.now() + 3 * 60 * 1000); })
+    .catch(function(ex){ $("#pgRunOut").textContent = "Request failed: " + ex.message; $("#pgRunBox").hidden = false; })
+    .then(function(){ b.disabled = false; b.textContent = "Run it again"; });
+});
+function pgPoll(id, until){
+  api("/v1/plan/" + id, {headers:{"x-api-key":pgKeyV}}).then(function(d){
+    var done = d.status === "done" || d.status === "error";
+    $("#pgStatus").innerHTML = 'Plan <span class="mono">' + esc(id) + '</span>: <b>' + esc(d.status) + '</b>' + (done && d.timings_ms ? " in " + (d.timings_ms.total / 1000).toFixed(1) + " s" : "") + (done ? '. <a href="/plan/' + esc(id) + '">Open it on the page</a>' : "...");
+    $("#pgPollOut").textContent = pj(d);
+    if (done) { var det = $("details.pg-json"); if (det) det.open = true; return; }
+    if (Date.now() < until) pgT = setTimeout(function(){ pgPoll(id, until); }, 2000);
+  }).catch(function(ex){ $("#pgStatus").textContent = "Read failed: " + ex.message; });
+}
+$("#mcpCfg").textContent = pj({mcpServers:{"first-day":{type:"http", url:location.origin + "/mcp"}}});
+$("#mcpList").addEventListener("click", function(){
+  var b = this, out = $("#mcpOut"); b.disabled = true; out.textContent = "Calling /mcp...";
+  fetch("/mcp", {method:"POST", headers:{"content-type":"application/json", "accept":"application/json, text/event-stream"}, body:JSON.stringify({jsonrpc:"2.0", id:1, method:"tools/list"})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){ var t = (j.result && j.result.tools) || []; out.innerHTML = "Live tools: " + t.map(function(x){ return '<span class="mono">' + esc(x.name) + '</span>'; }).join(", "); })
+    .catch(function(ex){ out.textContent = "Could not reach /mcp: " + ex.message; })
+    .then(function(){ b.disabled = false; });
+});
+if (!MOCK) api("/api/health").then(function(h){ $("#relLive").innerHTML = 'Live now: primary model <span class="mono">' + esc(h.model) + '</span>, backups <span class="mono">' + esc((h.backup_models || []).join(", ")) + '</span>, region ' + esc(h.region) + '.'; }).catch(function(){ $("#relLive").textContent = "Live status loads when the service is reachable."; });
+else $("#relLive").textContent = "Mock mode: live status appears on the deployed site.";
 
 /* ---------- care page ---------- */
 var careT = null;
