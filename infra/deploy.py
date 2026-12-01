@@ -83,6 +83,43 @@ def ensure_role(role_name, service, policy):
     return arn, created
 
 
+def ensure_state_machine(name, arn, role_arn, fn_arn):
+    """Step Functions watcher: wait until the grace period ends, then ask Lambda to mark the check missed."""
+    sfn = session.client("stepfunctions")
+    definition = json.dumps({
+        "Comment": "First Day: escalate a nap check nobody confirmed",
+        "StartAt": "WaitForGrace",
+        "States": {
+            "WaitForGrace": {"Type": "Wait", "TimestampPath": "$.escalate_at", "Next": "MarkMissedIfUnconfirmed"},
+            "MarkMissedIfUnconfirmed": {
+                "Type": "Task", "Resource": "arn:aws:states:::lambda:invoke",
+                "Parameters": {"FunctionName": fn_arn,
+                               "Payload": {"type": "check_missed", "id.$": "$.id", "check_id.$": "$.check_id"}},
+                "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException",
+                                           "Lambda.SdkClientException"],
+                           "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2}],
+                "End": True},
+        },
+    })
+    for attempt in range(6):
+        try:
+            try:
+                sfn.describe_state_machine(stateMachineArn=arn)
+                sfn.update_state_machine(stateMachineArn=arn, definition=definition, roleArn=role_arn)
+                log("state machine updated")
+            except ClientError as e:
+                if e.response["Error"]["Code"] != "StateMachineDoesNotExist":
+                    raise
+                sfn.create_state_machine(name=name, definition=definition, roleArn=role_arn, type="STANDARD")
+                log("state machine created")
+            return
+        except ClientError as e:
+            if "role" in str(e).lower() and attempt < 5:
+                time.sleep(5)
+                continue
+            raise
+
+
 def build_zip():
     if "--skip-deps" not in sys.argv or not os.path.isdir(DEPS):
         shutil.rmtree(DEPS, ignore_errors=True)
@@ -142,6 +179,13 @@ def main():
         {"Version": "2012-10-17", "Statement": [
             {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": [fn_arn, fn_arn + ":*"]}]},
     )
+    sm_name = f"{NAME}-check-watch"
+    sm_arn = f"arn:aws:states:{REGION}:{account}:stateMachine:{sm_name}"
+    sfn_role, sfn_created = ensure_role(
+        f"{NAME}-states", "states.amazonaws.com",
+        {"Version": "2012-10-17", "Statement": [
+            {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": [fn_arn, fn_arn + ":*"]}]},
+    )
     fn_role, created = ensure_role(
         f"{NAME}-lambda", "lambda.amazonaws.com",
         {"Version": "2012-10-17", "Statement": [
@@ -151,6 +195,7 @@ def main():
             {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": fn_arn},
             {"Effect": "Allow", "Action": ["scheduler:CreateSchedule", "scheduler:DeleteSchedule"], "Resource": "*"},
             {"Effect": "Allow", "Action": "iam:PassRole", "Resource": sched_role},
+            {"Effect": "Allow", "Action": "states:StartExecution", "Resource": sm_arn},
             {"Effect": "Allow", "Action": ["xray:PutTraceSegments", "xray:PutTelemetryRecords"], "Resource": "*"},
             {"Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{BUCKET}/records/*"},
         ]},
@@ -159,9 +204,14 @@ def main():
         log("waiting for new IAM role to propagate")
         time.sleep(10)
 
+    if created or sfn_created:
+        log("waiting for new IAM roles to propagate")
+        time.sleep(10)
+    ensure_state_machine(sm_name, sm_arn, sfn_role, fn_arn)
+
     code = upload_code(build_zip())
     env = {"Variables": {
-        "TABLE_NAME": NAME, "FUNCTION_ARN": fn_arn, "SCHEDULER_ROLE_ARN": sched_role,
+        "TABLE_NAME": NAME, "FUNCTION_ARN": fn_arn, "SCHEDULER_ROLE_ARN": sched_role, "STATE_MACHINE_ARN": sm_arn, "GRACE_MINUTES": "2",
         "BUCKET": BUCKET, "MODEL_ID": MODEL_ID, "FAST_MODEL_ID": FAST_MODEL_ID, "DEMO_CHECK_MINUTES": "1",
         "BACKUP_MODEL_IDS": "global.anthropic.claude-sonnet-4-6,us.anthropic.claude-haiku-4-5-20251001-v1:0",
     }}

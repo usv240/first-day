@@ -66,6 +66,7 @@ flowchart LR
 | Model backups | Every agent call runs through a failover chain: Claude Sonnet 4.6 (US cross-region), then Sonnet 4.6 (global cross-region), then Claude Haiku 4.5. Each switch is logged and shown on the plan |
 | Safety backup | If the moderator's plan fails the guard twice, code writes the plan from the rule text |
 | Scheduler backup | If an EventBridge Scheduler callback is late, any check past its time shows as due the next time the plan is read |
+| Missed-check watcher | AWS Step Functions starts one execution per nap check. It waits until two minutes after the due time, then marks the check missed and escalates it if nobody confirmed it |
 | Data backups | DynamoDB point-in-time recovery (35 days), plus a JSON copy of every finished plan in Amazon S3 |
 | Observability | CloudWatch metrics in the `FirstDay` namespace (plan latency, intake, debate and guard time, guard attempts, model failovers, high-risk plans) through Embedded Metric Format, AWS X-Ray active tracing, and every step timed on screen |
 | Scale | Lambda scales per request, DynamoDB is on-demand, and each nap check is its own one-time schedule that deletes itself. One command deploys it all: `python infra/deploy.py` |

@@ -168,6 +168,7 @@ def run_pipeline(pid, schedule=True):
                            "position": None, "face_clear": None, "confirmed_at": None, "action": None})
             if schedule:
                 store.create_schedule(f"fd-{pid}-{cid}", due, {"type": "check_due", "id": pid, "check_id": cid})
+                _start_watch(doc, pid, cid, due)
         doc["checks"] = checks
         _step(doc, "schedule", "done", store.now_ms() - t)
 
@@ -307,6 +308,37 @@ def _mcp(body):
     return _resp(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "method not found"}})
 
 
+def _start_watch(doc, pid, cid, due):
+    """AWS Step Functions waits until the grace period ends, then calls back to mark an unconfirmed check missed."""
+    sm = os.environ.get("STATE_MACHINE_ARN")
+    if not sm:
+        return
+    try:
+        import boto3
+        grace = int(os.environ.get("GRACE_MINUTES", "2"))
+        boto3.client("stepfunctions").start_execution(
+            stateMachineArn=sm, name=f"fd-{pid}-{cid}",
+            input=json.dumps({"id": pid, "check_id": cid,
+                              "escalate_at": (due + timedelta(minutes=grace)).strftime("%Y-%m-%dT%H:%M:%SZ")}))
+        doc["watch"] = "AWS Step Functions"
+    except Exception as e:
+        traceback.print_exc()
+        doc["watch"] = f"watch not started: {type(e).__name__}"
+
+
+def _check_missed(pid, cid):
+    doc = store.get_plan(pid)
+    if not doc:
+        return
+    grace = os.environ.get("GRACE_MINUTES", "2")
+    for c in doc.get("checks", []):
+        if c["check_id"] == cid and c["status"] in ("scheduled", "due"):
+            c["status"] = "missed"
+            c["action"] = (f"No confirmation within {grace} minutes of the due time. Go to the crib now, "
+                           "then tell the lead teacher. Logged.")
+    store.put_plan(doc)
+
+
 def _check_due(pid, cid):
     doc = store.get_plan(pid)
     if not doc:
@@ -347,6 +379,9 @@ def handler(event, context):
     if etype == "work":
         run_pipeline(event["id"])
         return {"ok": True}
+    if etype == "check_missed":
+        _check_missed(event["id"], event["check_id"])
+        return {"ok": True}
     if etype == "check_due":
         _check_due(event["id"], event["check_id"])
         return {"ok": True}
@@ -384,10 +419,10 @@ def handler(event, context):
                                "backup_models": os.environ.get("BACKUP_MODEL_IDS", "global.anthropic.claude-sonnet-4-6,us.anthropic.claude-haiku-4-5-20251001-v1:0").split(","),
                                "region": os.environ.get("AWS_REGION"),
                                "services": ["Strands Agents", "Amazon Bedrock", "AWS Lambda", "Amazon DynamoDB",
-                                            "Amazon EventBridge Scheduler", "Amazon S3", "Amazon CloudWatch", "AWS X-Ray", "MCP"],
+                                            "Amazon EventBridge Scheduler", "AWS Step Functions", "Amazon S3", "Amazon CloudWatch", "AWS X-Ray", "MCP"],
                                "observability": {"metrics_namespace": "FirstDay", "logs": "/aws/lambda/first-day", "tracing": "AWS X-Ray active"},
                                "backups": {"models": "3-model failover chain", "scheduler": "clock backup on read",
-                                           "records": "S3 copy of every finished plan", "table": "DynamoDB point-in-time recovery"}})
+                                           "records": "S3 copy of every finished plan", "missed_checks": "Step Functions watcher", "table": "DynamoDB point-in-time recovery"}})
         if method == "POST" and path == "/api/plan":
             pid, err = _start_plan(_body(event))
             return err or _resp(202, {"id": pid})
